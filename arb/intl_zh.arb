@@ -624,6 +624,8 @@
   "clearData": "清除数据",
   "textScale": "文本缩放",
   "textScalePreview": "应用内的文字将以这个大小显示",
+  "uiScale": "界面大小",
+  "uiScalePreview": "文字、图标与间距等比缩放",
   "followSystem": "跟随系统",
   "internet": "互联网",
   "systemApp": "系统应用",

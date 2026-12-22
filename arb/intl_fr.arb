@@ -624,6 +624,8 @@
   "clearData": "Effacer les données",
   "textScale": "Taille du texte",
   "textScalePreview": "Le texte de l’app ressemblera à ceci",
+  "uiScale": "Taille de l’interface",
+  "uiScalePreview": "Texte, icônes et espacements évoluent ensemble",
   "followSystem": "Suivre le système",
   "internet": "Internet",
   "systemApp": "Apps système",

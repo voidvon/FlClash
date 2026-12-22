@@ -1992,6 +1992,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textScalePreview => 'Text in the app will look like this';
 
   @override
+  String get uiScale => 'Interface scaling';
+
+  @override
+  String get uiScalePreview => 'Text, icons, and spacing scale together';
+
+  @override
   String get followSystem => 'Follow system';
 
   @override

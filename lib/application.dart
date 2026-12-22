@@ -152,6 +152,9 @@ class ApplicationState extends ConsumerState<Application> {
         final themeProps = ref.watch(themeSettingProvider);
         final textScale = themeProps.textScale;
         final appVisible = ref.watch(appVisibleProvider);
+        final uiScale = normalizeUiScale(
+          ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+        );
         final title = appTitle(
           developerBuild: ref.watch(isDeveloperBuildProvider),
         );
@@ -210,15 +213,18 @@ class ApplicationState extends ConsumerState<Application> {
           );
         }
 
-        return desktopWindow == null
-            ? buildApp(true)
-            : HiddenWindowFocusGuard(
-                shown: desktopWindow.shown,
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: desktopWindow.shown,
-                  builder: (_, shown, _) => buildApp(shown),
+        return UiScaleFrame(
+          scale: uiScale,
+          child: desktopWindow == null
+              ? buildApp(true)
+              : HiddenWindowFocusGuard(
+                  shown: desktopWindow.shown,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: desktopWindow.shown,
+                    builder: (_, shown, _) => buildApp(shown),
+                  ),
                 ),
-              );
+        );
       },
       child: const HomePage(),
     );
@@ -229,5 +235,51 @@ class ApplicationState extends ConsumerState<Application> {
     linkManager.destroy();
     _autoUpdateProfilesTaskTimer?.cancel();
     super.dispose();
+  }
+}
+
+class UiScaleFrame extends StatelessWidget {
+  const UiScaleFrame({super.key, required this.scale, required this.child});
+
+  final double scale;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final rawSize = constraints.biggest;
+        final effectiveScale = scale.isFinite && scale > 0 ? scale : 1.0;
+        final scaledSize =
+            rawSize.isEmpty ||
+                !rawSize.width.isFinite ||
+                !rawSize.height.isFinite
+            ? mediaQuery.size / effectiveScale
+            : Size(
+                rawSize.width / effectiveScale,
+                rawSize.height / effectiveScale,
+              );
+        return FittedBox(
+          fit: BoxFit.fill,
+          alignment: Alignment.topLeft,
+          child: SizedBox.fromSize(
+            size: scaledSize,
+            child: MediaQuery(
+              data: mediaQuery.copyWith(
+                size: scaledSize,
+                devicePixelRatio: mediaQuery.devicePixelRatio * effectiveScale,
+                padding: mediaQuery.padding / effectiveScale,
+                viewPadding: mediaQuery.viewPadding / effectiveScale,
+                viewInsets: mediaQuery.viewInsets / effectiveScale,
+                systemGestureInsets:
+                    mediaQuery.systemGestureInsets / effectiveScale,
+              ),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
   }
 }

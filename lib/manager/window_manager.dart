@@ -304,6 +304,9 @@ class WindowHeaderContainer extends StatelessWidget {
       builder: (_, ref, child) {
         final isMobileView = ref.watch(isMobileViewProvider);
         final version = ref.watch(versionProvider);
+        final uiScale = normalizeUiScale(
+          ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+        );
         final showsHeader = showsWindowHeader(
           isDesktop: system.isDesktop,
           isMacOS: system.isMacOS,
@@ -314,7 +317,11 @@ class WindowHeaderContainer extends StatelessWidget {
           return child!;
         }
         return WindowHeaderLayout(
-          height: kHeaderHeight,
+          height: scaledWindowHeaderHeight(
+            height: kHeaderHeight,
+            isMacOS: system.isMacOS,
+            uiScale: uiScale,
+          ),
           header: const WindowHeader(),
           child: child!,
         );
@@ -491,8 +498,15 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
     final backdropOpacity = ref.watch(isMobileViewProvider)
         ? null
         : ref.watch(windowBlurProvider);
+    final uiScale = normalizeUiScale(
+      ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+    );
     return WindowHeaderBar(
-      height: kHeaderHeight,
+      height: scaledWindowHeaderHeight(
+        height: kHeaderHeight,
+        isMacOS: system.isMacOS,
+        uiScale: uiScale,
+      ),
       backdropOpacity: backdropOpacity,
       onDragStart: desktopWindow.startDragging,
       onActionsWidthChanged: desktopWindow.setCaptionButtonsWidth,

@@ -624,6 +624,8 @@
   "clearData": "데이터 지우기",
   "textScale": "글자 크기 조절",
   "textScalePreview": "앱의 글자가 이렇게 표시됩니다",
+  "uiScale": "인터페이스 크기 조절",
+  "uiScalePreview": "글자, 아이콘 및 간격이 함께 조절됩니다",
   "followSystem": "시스템 설정 따르기",
   "internet": "인터넷",
   "systemApp": "시스템 앱",

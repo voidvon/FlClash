@@ -673,6 +673,8 @@
   "clearData": "Clear data",
   "textScale": "Text scaling",
   "textScalePreview": "Text in the app will look like this",
+  "uiScale": "Interface scaling",
+  "uiScalePreview": "Text, icons, and spacing scale together",
   "followSystem": "Follow system",
   "internet": "Internet",
   "systemApp": "System apps",

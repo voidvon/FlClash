@@ -77,7 +77,7 @@ file-lines test/views/requests_dns_test.dart 1135
 file-lines test/views/requests_http_test.dart 827
 file-lines test/views/requests_test.dart 2843
 file-lines test/views/resources_view_test.dart 682
-file-lines test/views/theme_test.dart 740
+file-lines test/views/theme_test.dart 736
 file-lines test/views/usage_view_test.dart 862
 file-lines test/widgets/appbar_actions_test.dart 638
 file-lines test/widgets/bar_item_presence_test.dart 1172

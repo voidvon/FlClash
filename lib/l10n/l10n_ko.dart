@@ -1952,6 +1952,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textScalePreview => '앱의 글자가 이렇게 표시됩니다';
 
   @override
+  String get uiScale => '인터페이스 크기 조절';
+
+  @override
+  String get uiScalePreview => '글자, 아이콘 및 간격이 함께 조절됩니다';
+
+  @override
   String get followSystem => '시스템 설정 따르기';
 
   @override

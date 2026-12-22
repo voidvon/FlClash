@@ -163,6 +163,9 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
 double overlayTopOffset(Ref ref) {
   final isMobileView = ref.watch(isMobileViewProvider);
   final version = ref.watch(versionProvider);
+  final uiScale = normalizeUiScale(
+    ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+  );
   ref.watch(viewSizeProvider);
   final showsHeader = showsWindowHeader(
     isDesktop: system.isDesktop,
@@ -170,6 +173,11 @@ double overlayTopOffset(Ref ref) {
     version: version,
     isMobileView: isMobileView,
   );
+  final headerHeight = scaledWindowHeaderHeight(
+    height: kHeaderHeight,
+    isMacOS: system.isMacOS,
+    uiScale: uiScale,
+  );
   // The window controls over a page sit within its app bar.
-  return (showsHeader ? kHeaderHeight : 0) + bannerBarClearance;
+  return (showsHeader ? headerHeight : 0) + bannerBarClearance;
 }

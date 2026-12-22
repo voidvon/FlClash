@@ -1943,6 +1943,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textScalePreview => '应用内的文字将以这个大小显示';
 
   @override
+  String get uiScale => '界面大小';
+
+  @override
+  String get uiScalePreview => '文字、图标与间距等比缩放';
+
+  @override
   String get followSystem => '跟随系统';
 
   @override

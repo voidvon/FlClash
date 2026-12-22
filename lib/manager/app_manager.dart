@@ -196,6 +196,9 @@ class _Sidebar extends ConsumerWidget {
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
     final version = ref.watch(versionProvider);
+    final uiScale = normalizeUiScale(
+      ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+    );
     return NavigationSidebar(
       destinations: [
         for (final item in items)
@@ -217,6 +220,7 @@ class _Sidebar extends ConsumerWidget {
       windowControls: windowControlsOverSidebar(
         isMacOS: system.isMacOS,
         version: version,
+        uiScale: uiScale,
       ),
     );
   }

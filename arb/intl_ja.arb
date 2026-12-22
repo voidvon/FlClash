@@ -624,6 +624,8 @@
   "clearData": "データを消去",
   "textScale": "テキストの拡大縮小",
   "textScalePreview": "アプリ内の文字はこの大きさで表示されます",
+  "uiScale": "インターフェースのサイズ",
+  "uiScalePreview": "文字・アイコン・余白をまとめて拡大縮小します",
   "followSystem": "システムに従う",
   "internet": "インターネット",
   "systemApp": "システムアプリ",

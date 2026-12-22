@@ -39,6 +39,22 @@ const helperProtocolVersionHeader = 'x-flclash-helper-protocol';
 final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
+const maxUiScale = 1.3;
+const minUiScale = 0.7;
+const uiScaleStep = 0.05;
+
+double normalizeUiScale(double value) {
+  if (!value.isFinite) {
+    return 1.0;
+  }
+  final snapped = (value / uiScaleStep).round() * uiScaleStep;
+  final rounded = (snapped * 100).round() / 100;
+  return rounded.clamp(minUiScale, maxUiScale).toDouble();
+}
+
+double stepUiScale(double current, int steps) {
+  return normalizeUiScale(current + steps * uiScaleStep);
+}
 
 const developerBuild = bool.fromEnvironment('DEVELOPER');
 

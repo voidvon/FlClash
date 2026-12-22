@@ -12,6 +12,14 @@ double getWindowHeaderHeight({required bool isDesktop, required bool isMacOS}) {
   return isMacOS ? 28 : 32;
 }
 
+double scaledWindowHeaderHeight({
+  required double height,
+  required bool isMacOS,
+  required double uiScale,
+}) {
+  return isMacOS ? height / uiScale : height;
+}
+
 /// Windows 11 draws its caption buttons 46 wide over a 32 tall title bar.
 const captionButtonWidth = 46.0;
 
@@ -46,8 +54,12 @@ bool canExpandSidebar(ViewMode viewMode) => viewMode == ViewMode.desktop;
 /// of the hidden 32 tall title bar; macOS 10 keeps its title bar instead.
 const macOSTrafficLightsArea = Size(78, 32);
 
-Size windowControlsOverSidebar({required bool isMacOS, required int version}) {
-  return isMacOS && version > 10 ? macOSTrafficLightsArea : Size.zero;
+Size windowControlsOverSidebar({
+  required bool isMacOS,
+  required int version,
+  double uiScale = 1.0,
+}) {
+  return isMacOS && version > 10 ? macOSTrafficLightsArea / uiScale : Size.zero;
 }
 
 /// The mobile view holds the traffic lights in its window header, so only a
@@ -56,9 +68,14 @@ Size windowControlsOverPage({
   required bool isMacOS,
   required int version,
   required bool isMobileView,
+  double uiScale = 1.0,
 }) {
   if (isMobileView) return Size.zero;
-  return windowControlsOverSidebar(isMacOS: isMacOS, version: version);
+  return windowControlsOverSidebar(
+    isMacOS: isMacOS,
+    version: version,
+    uiScale: uiScale,
+  );
 }
 
 int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {

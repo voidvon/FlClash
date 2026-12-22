@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/models/common.dart';
@@ -165,6 +166,81 @@ void main() {
 
       expect(registrations, hasLength(3));
       expect(registrations.last.single.id, HotAction.view.index);
+    });
+
+    testWidgets('zoom shortcuts step UI scale within bounds', (tester) async {
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      final container = ProviderContainer(
+        overrides: [isDeveloperBuildProvider.overrideWithValue(true)],
+      );
+      addTearDown(container.dispose);
+      container.listen(themeSettingProvider, (_, _) {});
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: HotKeyManager(
+            registerHotKeys: ({required specs}) => const [],
+            hotKeyEventSource: () => const Stream<int>.empty(),
+            child: Focus(
+              focusNode: focusNode,
+              autofocus: true,
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      focusNode.requestFocus();
+      await tester.pump();
+
+      final modifier = system.isMacOS
+          ? LogicalKeyboardKey.metaLeft
+          : LogicalKeyboardKey.controlLeft;
+      Future<void> press(
+        LogicalKeyboardKey key, {
+        PhysicalKeyboardKey? physicalKey,
+        bool shift = false,
+      }) async {
+        await tester.sendKeyDownEvent(modifier);
+        if (shift) {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        }
+        await tester.sendKeyEvent(key, physicalKey: physicalKey);
+        if (shift) {
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        }
+        await tester.sendKeyUpEvent(modifier);
+        await tester.pump();
+      }
+
+      double uiScale() => container.read(themeSettingProvider).uiScale;
+
+      await press(LogicalKeyboardKey.minus);
+      expect(uiScale(), 0.95);
+
+      await press(LogicalKeyboardKey.numpadSubtract);
+      expect(uiScale(), 0.9);
+
+      await press(LogicalKeyboardKey.equal);
+      expect(uiScale(), 0.95);
+
+      await press(LogicalKeyboardKey.equal, shift: true);
+      expect(uiScale(), 1.0);
+
+      await press(LogicalKeyboardKey.numpadAdd);
+      expect(uiScale(), 1.05);
+
+      await press(
+        LogicalKeyboardKey.add,
+        physicalKey: PhysicalKeyboardKey.equal,
+      );
+      expect(uiScale(), 1.1);
+
+      container.read(hotKeyRecordingProvider.notifier).value = true;
+      await press(LogicalKeyboardKey.minus);
+      expect(uiScale(), 1.1);
     });
   });
 }

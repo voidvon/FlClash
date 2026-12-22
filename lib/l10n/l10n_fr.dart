@@ -2013,6 +2013,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textScalePreview => 'Le texte de l’app ressemblera à ceci';
 
   @override
+  String get uiScale => 'Taille de l’interface';
+
+  @override
+  String get uiScalePreview => 'Texte, icônes et espacements évoluent ensemble';
+
+  @override
   String get followSystem => 'Suivre le système';
 
   @override

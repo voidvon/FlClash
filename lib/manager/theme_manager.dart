@@ -119,6 +119,9 @@ class AppViewScope extends ConsumerWidget {
     final filledPrefixIcons = ref.watch(
       themeSettingProvider.select((state) => state.filledPrefixIcons),
     );
+    final uiScale = normalizeUiScale(
+      ref.watch(themeSettingProvider.select((state) => state.uiScale)),
+    );
     return ViewScope(
       size: size,
       isMobile: isMobile,
@@ -126,6 +129,7 @@ class AppViewScope extends ConsumerWidget {
         isMacOS: system.isMacOS,
         version: ref.watch(versionProvider),
         isMobileView: isMobile,
+        uiScale: uiScale,
       ),
       child: ListLeadingStyle(
         toneOf: filledPrefixIcons ? glyphToneOf : null,

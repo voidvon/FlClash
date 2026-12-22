@@ -2012,6 +2012,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get textScalePreview => 'Así se verá el texto en la app';
 
   @override
+  String get uiScale => 'Escala de la interfaz';
+
+  @override
+  String get uiScalePreview => 'Texto, iconos y espaciado se escalan juntos';
+
+  @override
   String get followSystem => 'Seguir el sistema';
 
   @override

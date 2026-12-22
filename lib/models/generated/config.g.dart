@@ -535,6 +535,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   textScale: json['textScale'] == null
       ? const TextScale()
       : TextScale.fromJson(json['textScale'] as Map<String, dynamic>),
+  uiScale: (json['uiScale'] as num?)?.toDouble() ?? 1.0,
   fontFamily: json['systemFontFamily'] as String?,
 );
 
@@ -549,6 +550,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'filledPrefixIcons': instance.filledPrefixIcons,
       'liquidGlass': _$LiquidGlassModeEnumMap[instance.liquidGlass]!,
       'textScale': instance.textScale,
+      'uiScale': instance.uiScale,
       'systemFontFamily': instance.fontFamily,
     };
 

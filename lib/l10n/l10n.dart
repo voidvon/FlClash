@@ -3855,6 +3855,18 @@ abstract class AppLocalizations {
   /// **'Text in the app will look like this'**
   String get textScalePreview;
 
+  /// No description provided for @uiScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface scaling'**
+  String get uiScale;
+
+  /// No description provided for @uiScalePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Text, icons, and spacing scale together'**
+  String get uiScalePreview;
+
   /// No description provided for @followSystem.
   ///
   /// In en, this message translates to:

@@ -1951,6 +1951,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textScalePreview => 'アプリ内の文字はこの大きさで表示されます';
 
   @override
+  String get uiScale => 'インターフェースのサイズ';
+
+  @override
+  String get uiScalePreview => '文字・アイコン・余白をまとめて拡大縮小します';
+
+  @override
   String get followSystem => 'システムに従う';
 
   @override

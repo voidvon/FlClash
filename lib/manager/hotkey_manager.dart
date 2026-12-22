@@ -43,6 +43,14 @@ extension HotKeyActionExt on HotKeyAction {
   }
 }
 
+class _ZoomInIntent extends Intent {
+  const _ZoomInIntent();
+}
+
+class _ZoomOutIntent extends Intent {
+  const _ZoomOutIntent();
+}
+
 typedef HotKeyRegistrar =
     List<HotKeyFailure> Function({required List<HotKeySpec> specs});
 
@@ -200,11 +208,45 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
     }
   }
 
+  void _stepUiScale(int steps) {
+    if (ref.read(hotKeyRecordingProvider)) {
+      return;
+    }
+    ref
+        .read(themeSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(uiScale: stepUiScale(state.uiScale, steps)),
+        );
+  }
+
+  SingleActivator _primaryActivator(
+    LogicalKeyboardKey trigger, {
+    bool shift = false,
+  }) {
+    final control = !system.isMacOS;
+    return SingleActivator(
+      trigger,
+      control: control,
+      meta: !control,
+      shift: shift,
+    );
+  }
+
   Shortcuts _buildCloseShortcuts(Widget child) {
     return Shortcuts(
       shortcuts: {
         controlSingleActivator(LogicalKeyboardKey.keyW):
             const CloseWindowIntent(),
+        _primaryActivator(LogicalKeyboardKey.equal): const _ZoomInIntent(),
+        _primaryActivator(LogicalKeyboardKey.equal, shift: true):
+            const _ZoomInIntent(),
+        _primaryActivator(LogicalKeyboardKey.add): const _ZoomInIntent(),
+        _primaryActivator(LogicalKeyboardKey.add, shift: true):
+            const _ZoomInIntent(),
+        _primaryActivator(LogicalKeyboardKey.numpadAdd): const _ZoomInIntent(),
+        _primaryActivator(LogicalKeyboardKey.minus): const _ZoomOutIntent(),
+        _primaryActivator(LogicalKeyboardKey.numpadSubtract):
+            const _ZoomOutIntent(),
         const SingleActivator(LogicalKeyboardKey.escape):
             const EscapeBackIntent(),
       },
@@ -213,6 +255,12 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
           CloseWindowIntent: CallbackAction<CloseWindowIntent>(
             onInvoke: (_) =>
                 ref.read(systemActionProvider.notifier).handleClose(false),
+          ),
+          _ZoomInIntent: CallbackAction<_ZoomInIntent>(
+            onInvoke: (_) => _stepUiScale(1),
+          ),
+          _ZoomOutIntent: CallbackAction<_ZoomOutIntent>(
+            onInvoke: (_) => _stepUiScale(-1),
           ),
           EscapeBackIntent: CallbackAction<EscapeBackIntent>(
             onInvoke: (_) => globalState.navigatorKey.currentState?.maybePop(),

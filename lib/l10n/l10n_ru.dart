@@ -1993,6 +1993,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textScalePreview => 'Так будет выглядеть текст в приложении';
 
   @override
+  String get uiScale => 'Масштаб интерфейса';
+
+  @override
+  String get uiScalePreview => 'Текст, значки и отступы масштабируются вместе';
+
+  @override
   String get followSystem => 'Как в системе';
 
   @override

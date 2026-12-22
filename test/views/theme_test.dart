@@ -598,21 +598,21 @@ void main() {
   });
 
   group('text scale', () {
-    Finder percent(String value) => find.descendant(
-      of: find.byType(ThemeTextScaleItem),
-      matching: find.text(value),
-    );
+    Finder inItem(Finder f) =>
+        find.descendant(of: find.byType(ThemeTextScaleItem), matching: f);
+    Finder percent(String value) => inItem(find.text(value));
+    final slider = inItem(find.byType(Slider));
     testWidgets('follows the system until custom is picked', (tester) async {
       await pumpThemeView(tester);
 
       expect(readTheme().textScale.enable, isFalse);
-      expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+      expect(tester.widget<Slider>(slider).onChanged, isNull);
 
       await tester.tap(find.text('Custom'));
       await tester.pumpAndSettle();
 
       expect(readTheme().textScale.enable, isTrue);
-      expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNotNull);
+      expect(tester.widget<Slider>(slider).onChanged, isNotNull);
 
       await tester.tap(find.text('Follow system'));
       await tester.pumpAndSettle();
@@ -629,26 +629,22 @@ void main() {
         final before = readTheme().textScale.scale;
         final previewQuery = find
             .ancestor(
-              of: find.text('Aa').last,
+              of: inItem(find.text('Aa')),
               matching: find.byType(MediaQuery),
             )
             .first;
+        double previewScale() =>
+            tester.widget<MediaQuery>(previewQuery).data.textScaler.scale(10) /
+            10;
 
         expect(percent('100%'), findsOneWidget);
-        expect(
-          tester.widget<MediaQuery>(previewQuery).data.textScaler.scale(10) /
-              10,
-          closeTo(1.0, 1e-6),
-        );
+        expect(previewScale(), closeTo(1.0, 1e-6));
 
-        final slider = find.byType(Slider);
         final gesture = await tester.startGesture(tester.getCenter(slider));
         await gesture.moveBy(const Offset(120, 0));
         await tester.pump();
 
-        final draftScale =
-            tester.widget<MediaQuery>(previewQuery).data.textScaler.scale(10) /
-            10;
+        final draftScale = previewScale();
         expect(readTheme().textScale.scale, before);
         expect(draftScale, greaterThan(1.0));
         expect(percent('100%'), findsNothing);

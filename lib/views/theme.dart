@@ -11,6 +11,7 @@ import 'font_family.dart';
 import 'theme_color.dart';
 import 'theme_preview.dart';
 import 'theme_text_scale.dart';
+import 'theme_ui_scale.dart';
 
 class ThemeView extends StatelessWidget {
   const ThemeView({super.key});
@@ -49,6 +50,8 @@ class ThemeView extends StatelessWidget {
           const _FontFamilyItem(),
           const SizedBox(height: infoSectionSpacing),
           const ThemeTextScaleItem(),
+          const SizedBox(height: infoSectionSpacing),
+          const ThemeUiScaleItem(),
         ],
       ),
     );
