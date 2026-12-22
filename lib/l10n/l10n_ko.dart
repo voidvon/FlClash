@@ -5329,4 +5329,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get unbound => '연결되지 않음';
+
+  @override
+  String get usageAppPolicyFollowRules => '규칙 따르기';
+
+  @override
+  String get usageAppPolicyRuleMatched => '앱 규칙';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first (총 $count개)';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return '기본: $target';
+  }
 }

@@ -5243,4 +5243,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unbound => '未バインド';
+
+  @override
+  String get usageAppPolicyFollowRules => 'ルールに従う';
+
+  @override
+  String get usageAppPolicyRuleMatched => 'アプリルール';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first（全$count件）';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return 'デフォルト：$target';
+  }
 }

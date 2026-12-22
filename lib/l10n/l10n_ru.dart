@@ -5493,4 +5493,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unbound => 'Не привязан';
+
+  @override
+  String get usageAppPolicyFollowRules => 'По правилам';
+
+  @override
+  String get usageAppPolicyRuleMatched => 'Правило приложения';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first ($count)';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return 'По умолчанию: $target';
+  }
 }

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'usage.dart';
+import 'usage_app_policy.dart';
 import 'usage_bars.dart';
 import 'usage_summary.dart';
 
@@ -113,6 +114,14 @@ class UsageDetailSheet extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        if (dimension == UsageDimension.app &&
+                            canBindAppPolicy(name))
+                          SliverToBoxAdapter(
+                            child: UsageAppPolicySection(
+                              appName: name,
+                              sum: detail.sum,
+                            ),
+                          ),
                         NextFrame.sliver(
                           child: SliverMainAxisGroup(
                             slivers: [

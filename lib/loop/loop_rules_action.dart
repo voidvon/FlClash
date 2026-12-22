@@ -128,6 +128,25 @@ class LoopRulesAction extends Notifier<void> {
         (current) async => unbindRuleSetRules(current, providerName),
       );
 
+  Future<void> bindAppPolicy(
+    int profileId, {
+    required String appName,
+    required String target,
+  }) => _mutate(
+    profileId,
+    (current) async =>
+        bindAppPolicyRule(current, appName: appName, target: target),
+  );
+
+  Future<void> unbindAppPolicy(int profileId, String appName) =>
+      _mutate(profileId, (current) async {
+        final next = unbindAppPolicyRules(current, appName);
+        if (identical(next, current)) {
+          return current;
+        }
+        return _withFallbackMatchIfNeeded(profileId, next);
+      });
+
   Future<void> resetDefaultRules(int profileId) =>
       _mutate(profileId, (current) async {
         final groups = await database.proxyGroupsDao.query(profileId).get();

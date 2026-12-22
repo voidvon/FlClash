@@ -301,6 +301,84 @@ List<Rule> unbindRuleSetRules(List<Rule> rules, String providerName) {
   return next.length == rules.length ? rules : next;
 }
 
+bool _matchesAppProcessRule(Rule rule, String normalizedApp) =>
+    rule.ruleAction == RuleAction.PROCESS_NAME &&
+    (rule.content ?? '').trim().toLowerCase() == normalizedApp;
+
+String? boundAppPolicyTargetOf(List<Rule> rules, String appName) {
+  final normalized = appName.trim().toLowerCase();
+  if (normalized.isEmpty) {
+    return null;
+  }
+  for (final rule in rules) {
+    if (_matchesAppProcessRule(rule, normalized)) {
+      final target = rule.realTarget?.trim();
+      return target == null || target.isEmpty ? null : target;
+    }
+  }
+  return null;
+}
+
+List<Rule> bindAppPolicyRule(
+  List<Rule> rules, {
+  required String appName,
+  required String target,
+}) {
+  final trimmedApp = appName.trim();
+  final trimmedTarget = target.trim();
+  if (trimmedApp.isEmpty || trimmedTarget.isEmpty) {
+    return rules;
+  }
+  final normalized = trimmedApp.toLowerCase();
+  var firstIndex = -1;
+  var duplicateCount = 0;
+  for (var i = 0; i < rules.length; i++) {
+    if (_matchesAppProcessRule(rules[i], normalized)) {
+      if (firstIndex < 0) {
+        firstIndex = i;
+      } else {
+        duplicateCount++;
+      }
+    }
+  }
+  if (firstIndex >= 0) {
+    final existing = rules[firstIndex];
+    if (existing.ruleTarget == trimmedTarget &&
+        !existing.customExit &&
+        duplicateCount == 0) {
+      return rules;
+    }
+    return [
+      for (var i = 0; i < rules.length; i++)
+        if (i == firstIndex)
+          existing.copyWith(ruleTarget: trimmedTarget, customExit: false)
+        else if (!_matchesAppProcessRule(rules[i], normalized))
+          rules[i],
+    ];
+  }
+  return [
+    Rule(
+      id: snowflake.id,
+      ruleAction: RuleAction.PROCESS_NAME,
+      content: trimmedApp,
+      ruleTarget: trimmedTarget,
+    ),
+    ...rules,
+  ];
+}
+
+List<Rule> unbindAppPolicyRules(List<Rule> rules, String appName) {
+  final normalized = appName.trim().toLowerCase();
+  if (normalized.isEmpty) {
+    return rules;
+  }
+  final next = [
+    for (final rule in rules)
+      if (!_matchesAppProcessRule(rule, normalized)) rule,
+  ];
+  return next.length == rules.length ? rules : next;
+}
+
 List<Rule> reorderRuleList(List<Rule> rules, int oldIndex, int newIndex) {
   if (oldIndex < 0 ||
       oldIndex >= rules.length ||

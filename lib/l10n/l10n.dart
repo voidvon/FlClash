@@ -9632,6 +9632,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unbound'**
   String get unbound;
+
+  /// No description provided for @usageAppPolicyFollowRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow rules'**
+  String get usageAppPolicyFollowRules;
+
+  /// No description provided for @usageAppPolicyRuleMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'App rule'**
+  String get usageAppPolicyRuleMatched;
+
+  /// No description provided for @usageAppPolicyMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} ({count})'**
+  String usageAppPolicyMultiple(Object first, Object count);
+
+  /// No description provided for @usageAppPolicyDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {target}'**
+  String usageAppPolicyDefault(Object target);
 }
 
 class _AppLocalizationsDelegate

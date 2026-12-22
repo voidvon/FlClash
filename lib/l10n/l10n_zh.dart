@@ -5193,4 +5193,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unbound => '未绑定';
+
+  @override
+  String get usageAppPolicyFollowRules => '跟随规则';
+
+  @override
+  String get usageAppPolicyRuleMatched => '应用规则';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first 等 $count 个';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return '默认：$target';
+  }
 }

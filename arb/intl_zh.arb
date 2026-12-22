@@ -1586,5 +1586,9 @@
   "resetDefaultRules": "恢复默认规则",
   "resetDefaultRulesTip": "将当前规则重置为适配现有策略组的默认分流规则？",
   "unbindRuleSet": "取消绑定",
-  "unbound": "未绑定"
+  "unbound": "未绑定",
+  "usageAppPolicyFollowRules": "跟随规则",
+  "usageAppPolicyRuleMatched": "应用规则",
+  "usageAppPolicyMultiple": "{first} 等 {count} 个",
+  "usageAppPolicyDefault": "默认：{target}"
 }

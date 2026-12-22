@@ -5547,4 +5547,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unbound => 'Non associé';
+
+  @override
+  String get usageAppPolicyFollowRules => 'Suivre les règles';
+
+  @override
+  String get usageAppPolicyRuleMatched => 'Règle d’application';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first ($count)';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return 'Par défaut : $target';
+  }
 }

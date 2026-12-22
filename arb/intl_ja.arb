@@ -1586,5 +1586,9 @@
   "resetDefaultRules": "デフォルトルールを復元",
   "resetDefaultRulesTip": "現在のルールを、既存の戦略グループに合わせた Loop のデフォルトルールに置き換えますか？",
   "unbindRuleSet": "バインド解除",
-  "unbound": "未バインド"
+  "unbound": "未バインド",
+  "usageAppPolicyFollowRules": "ルールに従う",
+  "usageAppPolicyRuleMatched": "アプリルール",
+  "usageAppPolicyMultiple": "{first}（全{count}件）",
+  "usageAppPolicyDefault": "デフォルト：{target}"
 }

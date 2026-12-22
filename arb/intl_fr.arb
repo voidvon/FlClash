@@ -1586,5 +1586,9 @@
   "resetDefaultRules": "Restaurer les règles par défaut",
   "resetDefaultRulesTip": "Remplacer les règles actuelles par les règles de routage par défaut de Loop pour vos groupes de stratégies existants ?",
   "unbindRuleSet": "Dissocier",
-  "unbound": "Non associé"
+  "unbound": "Non associé",
+  "usageAppPolicyFollowRules": "Suivre les règles",
+  "usageAppPolicyRuleMatched": "Règle d’application",
+  "usageAppPolicyMultiple": "{first} ({count})",
+  "usageAppPolicyDefault": "Par défaut : {target}"
 }

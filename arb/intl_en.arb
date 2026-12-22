@@ -1797,5 +1797,15 @@
   "resetDefaultRules": "Restore default rules",
   "resetDefaultRulesTip": "Replace current rules with Loop default routing rules for your existing strategy groups?",
   "unbindRuleSet": "Unbind",
-  "unbound": "Unbound"
+  "unbound": "Unbound",
+  "usageAppPolicyFollowRules": "Follow rules",
+  "usageAppPolicyRuleMatched": "App rule",
+  "usageAppPolicyMultiple": "{first} ({count})",
+  "@usageAppPolicyMultiple": {
+    "placeholders": {
+      "first": {},
+      "count": {}
+    }
+  },
+  "usageAppPolicyDefault": "Default: {target}"
 }

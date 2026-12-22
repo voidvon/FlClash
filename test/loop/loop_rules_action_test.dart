@@ -370,5 +370,59 @@ void main() {
         expect(afterDirectReset.last.rawValue, 'MATCH,DIRECT');
       },
     );
+
+    test(
+      'bindAppPolicy and unbindAppPolicy sync PROCESS-NAME rules and apply',
+      () async {
+        await seedWorkspace();
+        final container = makeContainer();
+        final action = container.read(loopRulesActionProvider.notifier);
+
+        await action.bindAppPolicy(
+          workspace.id,
+          appName: 'Browser',
+          target: 'HK',
+        );
+        final bound = await db.rulesDao.queryProfileRules(workspace.id).get();
+        expect(bound.map((r) => r.rawValue).toList(), [
+          'PROCESS-NAME,Browser,HK',
+          'DOMAIN-SUFFIX,first.test,DIRECT',
+          'MATCH,Available',
+        ]);
+        expect(setupAction.applyCount, 1);
+
+        await action.bindAppPolicy(
+          workspace.id,
+          appName: 'browser',
+          target: 'HK',
+        );
+        expect(setupAction.applyCount, 1);
+
+        await action.bindAppPolicy(
+          workspace.id,
+          appName: 'browser',
+          target: 'DIRECT',
+        );
+        final updated = await db.rulesDao.queryProfileRules(workspace.id).get();
+        expect(updated.map((r) => r.rawValue).toList(), [
+          'PROCESS-NAME,Browser,DIRECT',
+          'DOMAIN-SUFFIX,first.test,DIRECT',
+          'MATCH,Available',
+        ]);
+        expect(updated.first.id, bound.first.id);
+        expect(setupAction.applyCount, 2);
+
+        await action.unbindAppPolicy(workspace.id, 'BROWSER');
+        final unbound = await db.rulesDao.queryProfileRules(workspace.id).get();
+        expect(unbound.map((r) => r.rawValue).toList(), [
+          'DOMAIN-SUFFIX,first.test,DIRECT',
+          'MATCH,Available',
+        ]);
+        expect(setupAction.applyCount, 3);
+
+        await action.unbindAppPolicy(workspace.id, 'browser');
+        expect(setupAction.applyCount, 3);
+      },
+    );
   });
 }

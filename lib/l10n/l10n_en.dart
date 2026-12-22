@@ -5488,4 +5488,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unbound => 'Unbound';
+
+  @override
+  String get usageAppPolicyFollowRules => 'Follow rules';
+
+  @override
+  String get usageAppPolicyRuleMatched => 'App rule';
+
+  @override
+  String usageAppPolicyMultiple(Object first, Object count) {
+    return '$first ($count)';
+  }
+
+  @override
+  String usageAppPolicyDefault(Object target) {
+    return 'Default: $target';
+  }
 }

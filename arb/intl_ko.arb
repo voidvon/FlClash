@@ -1586,5 +1586,9 @@
   "resetDefaultRules": "기본 규칙 복원",
   "resetDefaultRulesTip": "현재 규칙을 기존 전략 그룹에 맞는 Loop 기본 라우팅 규칙으로 바꿀까요?",
   "unbindRuleSet": "연결 해제",
-  "unbound": "연결되지 않음"
+  "unbound": "연결되지 않음",
+  "usageAppPolicyFollowRules": "규칙 따르기",
+  "usageAppPolicyRuleMatched": "앱 규칙",
+  "usageAppPolicyMultiple": "{first} (총 {count}개)",
+  "usageAppPolicyDefault": "기본: {target}"
 }

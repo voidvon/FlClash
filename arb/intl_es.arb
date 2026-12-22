@@ -1586,5 +1586,9 @@
   "resetDefaultRules": "Restaurar reglas predeterminadas",
   "resetDefaultRulesTip": "¿Reemplazar las reglas actuales por las reglas predeterminadas de Loop para tus grupos de estrategias existentes?",
   "unbindRuleSet": "Desvincular",
-  "unbound": "Sin vincular"
+  "unbound": "Sin vincular",
+  "usageAppPolicyFollowRules": "Seguir las reglas",
+  "usageAppPolicyRuleMatched": "Regla de aplicación",
+  "usageAppPolicyMultiple": "{first} ({count})",
+  "usageAppPolicyDefault": "Predeterminado: {target}"
 }
