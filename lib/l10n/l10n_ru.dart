@@ -5422,4 +5422,69 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get subscriptions => 'Подписки';
+
+  @override
+  String get manualNodes => 'Ручные узлы';
+
+  @override
+  String get addSubscription => 'Добавить подписку';
+
+  @override
+  String get addManualNode => 'Добавить ручной узел';
+
+  @override
+  String get manageStrategyGroups => 'Управление группами стратегий';
+
+  @override
+  String get defaultStrategy => 'Стратегия по умолчанию';
+
+  @override
+  String get syncAllSources => 'Синхронизировать все источники узлов';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return 'Ручных узлов: $nodes, подписок: $subscriptions';
+  }
+
+  @override
+  String get seedDefaultGroups => 'Инициализировать группы по умолчанию';
+
+  @override
+  String get seedDefaultGroupsTip =>
+      'Добавить недостающие группы стратегий и правила по умолчанию без перезаписи существующих?';
+
+  @override
+  String get manageManualNodes => 'Управление всеми ручными узлами';
+
+  @override
+  String get noSubscriptionsTip =>
+      'Добавьте ссылку на подписку или импортируйте файл';
+
+  @override
+  String get moveUp => 'Переместить вверх';
+
+  @override
+  String get moveDown => 'Переместить вниз';
+
+  @override
+  String get manageRules => 'Управление правилами';
+
+  @override
+  String get manageRuleSets => 'Управление наборами правил';
+
+  @override
+  String get resetDefaultRules => 'Восстановить правила по умолчанию';
+
+  @override
+  String get resetDefaultRulesTip =>
+      'Заменить текущие правила правилами маршрутизации Loop по умолчанию для существующих групп стратегий?';
+
+  @override
+  String get unbindRuleSet => 'Отвязать';
+
+  @override
+  String get unbound => 'Не привязан';
 }

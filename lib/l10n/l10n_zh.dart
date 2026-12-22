@@ -5125,4 +5125,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get subscriptions => '订阅';
+
+  @override
+  String get manualNodes => '手动节点';
+
+  @override
+  String get addSubscription => '添加订阅';
+
+  @override
+  String get addManualNode => '添加手动节点';
+
+  @override
+  String get manageStrategyGroups => '管理策略组';
+
+  @override
+  String get defaultStrategy => '默认策略';
+
+  @override
+  String get syncAllSources => '同步全部节点来源';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '$nodes 个手动节点，$subscriptions 个订阅';
+  }
+
+  @override
+  String get seedDefaultGroups => '初始化默认策略组';
+
+  @override
+  String get seedDefaultGroupsTip => '将补齐缺失的默认策略组与分流规则，已存在的同名策略组保持不变。';
+
+  @override
+  String get manageManualNodes => '管理全部手动节点';
+
+  @override
+  String get noSubscriptionsTip => '添加订阅链接或导入配置文件';
+
+  @override
+  String get moveUp => '上移';
+
+  @override
+  String get moveDown => '下移';
+
+  @override
+  String get manageRules => '管理与排序规则';
+
+  @override
+  String get manageRuleSets => '管理规则集';
+
+  @override
+  String get resetDefaultRules => '恢复默认规则';
+
+  @override
+  String get resetDefaultRulesTip => '将当前规则重置为适配现有策略组的默认分流规则？';
+
+  @override
+  String get unbindRuleSet => '取消绑定';
+
+  @override
+  String get unbound => '未绑定';
 }

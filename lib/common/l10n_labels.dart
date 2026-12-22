@@ -3,14 +3,20 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 
 import 'app_localizations.dart';
+import 'loop_mode.dart';
 
 extension PageLabelL10n on PageLabel {
   String get label {
     final appLocalizations = currentAppLocalizations;
     return switch (this) {
       PageLabel.dashboard => appLocalizations.dashboard,
-      PageLabel.proxies => appLocalizations.proxies,
-      PageLabel.profiles => appLocalizations.profiles,
+      PageLabel.proxies =>
+        loopFocusedMode
+            ? appLocalizations.proxyGroup
+            : appLocalizations.proxies,
+      PageLabel.profiles =>
+        loopFocusedMode ? appLocalizations.nodes : appLocalizations.profiles,
+      PageLabel.rules => appLocalizations.rule,
       PageLabel.tools => appLocalizations.tools,
       PageLabel.logs => appLocalizations.logs,
       PageLabel.requests => appLocalizations.requests,

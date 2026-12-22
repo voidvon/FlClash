@@ -5260,4 +5260,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '생성되지 않음';
+
+  @override
+  String get subscriptions => '구독';
+
+  @override
+  String get manualNodes => '수동 노드';
+
+  @override
+  String get addSubscription => '구독 추가';
+
+  @override
+  String get addManualNode => '수동 노드 추가';
+
+  @override
+  String get manageStrategyGroups => '전략 그룹 관리';
+
+  @override
+  String get defaultStrategy => '기본 전략';
+
+  @override
+  String get syncAllSources => '모든 노드 소스 동기화';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '수동 노드 $nodes개, 구독 $subscriptions개';
+  }
+
+  @override
+  String get seedDefaultGroups => '기본 전략 그룹 초기화';
+
+  @override
+  String get seedDefaultGroupsTip => '기존 항목을 덮어쓰지 않고 누락된 기본 전략 그룹과 규칙을 추가할까요?';
+
+  @override
+  String get manageManualNodes => '모든 수동 노드 관리';
+
+  @override
+  String get noSubscriptionsTip => '구독 링크를 추가하거나 파일을 가져오세요';
+
+  @override
+  String get moveUp => '위로 이동';
+
+  @override
+  String get moveDown => '아래로 이동';
+
+  @override
+  String get manageRules => '규칙 관리';
+
+  @override
+  String get manageRuleSets => '규칙 세트 관리';
+
+  @override
+  String get resetDefaultRules => '기본 규칙 복원';
+
+  @override
+  String get resetDefaultRulesTip =>
+      '현재 규칙을 기존 전략 그룹에 맞는 Loop 기본 라우팅 규칙으로 바꿀까요?';
+
+  @override
+  String get unbindRuleSet => '연결 해제';
+
+  @override
+  String get unbound => '연결되지 않음';
 }

@@ -1,5 +1,8 @@
 import 'package:fl_clash/common/app_ports.dart';
+import 'package:fl_clash/common/loop_mode.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/loop/loop_nodes_view.dart';
+import 'package:fl_clash/loop/loop_rules_view.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/profiles/edit.dart';
@@ -35,15 +38,26 @@ class Navigation implements NavigationPort {
         glyph: AppGlyphs.proxies,
         label: PageLabel.proxies,
         builder: (_) => const ProxiesView(),
-        modes: hasProxies
+        modes: hasProxies || loopFocusedMode
             ? [NavigationItemMode.mobile, NavigationItemMode.desktop]
             : [],
       ),
       NavigationItem(
         glyph: AppGlyphs.profiles,
         label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
+        builder: (_) =>
+            loopFocusedMode ? const LoopNodesView() : const ProfilesView(),
       ),
+      if (loopFocusedMode)
+        NavigationItem(
+          glyph: AppGlyphs.rules,
+          label: PageLabel.rules,
+          builder: (_) => const LoopRulesView(),
+          modes: const [
+            NavigationItemMode.desktop,
+            NavigationItemMode.moreFull,
+          ],
+        ),
       if (!capturing) requests,
       NavigationItem(
         glyph: AppGlyphs.resources,

@@ -5473,4 +5473,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'No generado';
+
+  @override
+  String get subscriptions => 'Suscripciones';
+
+  @override
+  String get manualNodes => 'Nodos manuales';
+
+  @override
+  String get addSubscription => 'Añadir suscripción';
+
+  @override
+  String get addManualNode => 'Añadir nodo manual';
+
+  @override
+  String get manageStrategyGroups => 'Gestionar grupos de estrategias';
+
+  @override
+  String get defaultStrategy => 'Estrategia predeterminada';
+
+  @override
+  String get syncAllSources => 'Sincronizar todas las fuentes de nodos';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '$nodes nodos manuales, $subscriptions suscripciones';
+  }
+
+  @override
+  String get seedDefaultGroups => 'Inicializar grupos predeterminados';
+
+  @override
+  String get seedDefaultGroupsTip =>
+      '¿Añadir los grupos de estrategias y reglas predeterminados que falten sin sobrescribir los existentes?';
+
+  @override
+  String get manageManualNodes => 'Gestionar todos los nodos manuales';
+
+  @override
+  String get noSubscriptionsTip =>
+      'Añade un enlace de suscripción o importa un archivo';
+
+  @override
+  String get moveUp => 'Subir';
+
+  @override
+  String get moveDown => 'Bajar';
+
+  @override
+  String get manageRules => 'Gestionar reglas';
+
+  @override
+  String get manageRuleSets => 'Gestionar conjuntos de reglas';
+
+  @override
+  String get resetDefaultRules => 'Restaurar reglas predeterminadas';
+
+  @override
+  String get resetDefaultRulesTip =>
+      '¿Reemplazar las reglas actuales por las reglas predeterminadas de Loop para tus grupos de estrategias existentes?';
+
+  @override
+  String get unbindRuleSet => 'Desvincular';
+
+  @override
+  String get unbound => 'Sin vincular';
 }

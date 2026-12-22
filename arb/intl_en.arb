@@ -1769,5 +1769,31 @@
   "certificate": "Certificate",
   "mitmNoCertificateTip": "Decrypting HTTPS needs a root certificate that FlClash generates on this device.",
   "generate": "Generate",
-  "mitmTrustNotGenerated": "Not generated"
+  "mitmTrustNotGenerated": "Not generated",
+  "subscriptions": "Subscriptions",
+  "manualNodes": "Manual nodes",
+  "addSubscription": "Add subscription",
+  "addManualNode": "Add manual node",
+  "manageStrategyGroups": "Manage strategy groups",
+  "defaultStrategy": "Default strategy",
+  "syncAllSources": "Sync node sources",
+  "syncAllSourcesDesc": "{nodes} manual nodes, {subscriptions} subscriptions",
+  "@syncAllSourcesDesc": {
+    "placeholders": {
+      "nodes": {},
+      "subscriptions": {}
+    }
+  },
+  "seedDefaultGroups": "Seed default groups",
+  "seedDefaultGroupsTip": "Add missing default strategy groups and rules without overwriting existing ones?",
+  "manageManualNodes": "Manage all manual nodes",
+  "noSubscriptionsTip": "Add a subscription link or import a file",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "manageRules": "Manage rules",
+  "manageRuleSets": "Manage rule sets",
+  "resetDefaultRules": "Restore default rules",
+  "resetDefaultRulesTip": "Replace current rules with Loop default routing rules for your existing strategy groups?",
+  "unbindRuleSet": "Unbind",
+  "unbound": "Unbound"
 }

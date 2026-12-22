@@ -5476,4 +5476,69 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Non généré';
+
+  @override
+  String get subscriptions => 'Abonnements';
+
+  @override
+  String get manualNodes => 'Nœuds manuels';
+
+  @override
+  String get addSubscription => 'Ajouter un abonnement';
+
+  @override
+  String get addManualNode => 'Ajouter un nœud manuel';
+
+  @override
+  String get manageStrategyGroups => 'Gérer les groupes de stratégies';
+
+  @override
+  String get defaultStrategy => 'Stratégie par défaut';
+
+  @override
+  String get syncAllSources => 'Synchroniser toutes les sources de nœuds';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '$nodes nœuds manuels, $subscriptions abonnements';
+  }
+
+  @override
+  String get seedDefaultGroups => 'Initialiser les groupes par défaut';
+
+  @override
+  String get seedDefaultGroupsTip =>
+      'Ajouter les groupes de stratégies et règles par défaut manquants sans écraser ceux existants ?';
+
+  @override
+  String get manageManualNodes => 'Gérer tous les nœuds manuels';
+
+  @override
+  String get noSubscriptionsTip =>
+      'Ajoutez un lien d’abonnement ou importez un fichier';
+
+  @override
+  String get moveUp => 'Monter';
+
+  @override
+  String get moveDown => 'Descendre';
+
+  @override
+  String get manageRules => 'Gérer les règles';
+
+  @override
+  String get manageRuleSets => 'Gérer les ensembles de règles';
+
+  @override
+  String get resetDefaultRules => 'Restaurer les règles par défaut';
+
+  @override
+  String get resetDefaultRulesTip =>
+      'Remplacer les règles actuelles par les règles de routage par défaut de Loop pour vos groupes de stratégies existants ?';
+
+  @override
+  String get unbindRuleSet => 'Dissocier';
+
+  @override
+  String get unbound => 'Non associé';
 }

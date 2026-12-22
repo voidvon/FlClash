@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/launch.dart';
+import 'package:fl_clash/common/loop_mode.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/database/migration.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/loop/loop_workspace.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -184,6 +186,11 @@ class Bootstrap {
     await _container.read(coreActionProvider.notifier).startCore();
     try {
       if (!_bootDecision.isDegraded) {
+        if (loopFocusedMode) {
+          await _container
+              .read(loopWorkspaceActionProvider.notifier)
+              .ensureWorkspace(activate: true, apply: false);
+        }
         await _container.read(setupActionProvider.notifier).initStatus();
       }
     } finally {

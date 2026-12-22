@@ -5418,4 +5418,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Not generated';
+
+  @override
+  String get subscriptions => 'Subscriptions';
+
+  @override
+  String get manualNodes => 'Manual nodes';
+
+  @override
+  String get addSubscription => 'Add subscription';
+
+  @override
+  String get addManualNode => 'Add manual node';
+
+  @override
+  String get manageStrategyGroups => 'Manage strategy groups';
+
+  @override
+  String get defaultStrategy => 'Default strategy';
+
+  @override
+  String get syncAllSources => 'Sync node sources';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '$nodes manual nodes, $subscriptions subscriptions';
+  }
+
+  @override
+  String get seedDefaultGroups => 'Seed default groups';
+
+  @override
+  String get seedDefaultGroupsTip =>
+      'Add missing default strategy groups and rules without overwriting existing ones?';
+
+  @override
+  String get manageManualNodes => 'Manage all manual nodes';
+
+  @override
+  String get noSubscriptionsTip => 'Add a subscription link or import a file';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get manageRules => 'Manage rules';
+
+  @override
+  String get manageRuleSets => 'Manage rule sets';
+
+  @override
+  String get resetDefaultRules => 'Restore default rules';
+
+  @override
+  String get resetDefaultRulesTip =>
+      'Replace current rules with Loop default routing rules for your existing strategy groups?';
+
+  @override
+  String get unbindRuleSet => 'Unbind';
+
+  @override
+  String get unbound => 'Unbound';
 }

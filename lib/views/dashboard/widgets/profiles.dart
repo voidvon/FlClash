@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/loop_mode.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/loop/loop_strategy_groups_view.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -49,7 +51,11 @@ void _openProfile(BuildContext context, Profile? profile) {
     case null:
       showProfilesSheet(context);
     case Profile(type: ProfileType.custom, :final id):
-      showCustomProfileSheet(context, id);
+      if (loopFocusedMode) {
+        showLoopStrategyGroupsSheet(context, id);
+      } else {
+        showCustomProfileSheet(context, id);
+      }
     case _:
       showProfileDetailSheet(context);
   }

@@ -9500,6 +9500,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get subscriptions;
+
+  /// No description provided for @manualNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual nodes'**
+  String get manualNodes;
+
+  /// No description provided for @addSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscription'**
+  String get addSubscription;
+
+  /// No description provided for @addManualNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manual node'**
+  String get addManualNode;
+
+  /// No description provided for @manageStrategyGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage strategy groups'**
+  String get manageStrategyGroups;
+
+  /// No description provided for @defaultStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Default strategy'**
+  String get defaultStrategy;
+
+  /// No description provided for @syncAllSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync node sources'**
+  String get syncAllSources;
+
+  /// No description provided for @syncAllSourcesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'{nodes} manual nodes, {subscriptions} subscriptions'**
+  String syncAllSourcesDesc(Object nodes, Object subscriptions);
+
+  /// No description provided for @seedDefaultGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed default groups'**
+  String get seedDefaultGroups;
+
+  /// No description provided for @seedDefaultGroupsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add missing default strategy groups and rules without overwriting existing ones?'**
+  String get seedDefaultGroupsTip;
+
+  /// No description provided for @manageManualNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage all manual nodes'**
+  String get manageManualNodes;
+
+  /// No description provided for @noSubscriptionsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subscription link or import a file'**
+  String get noSubscriptionsTip;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @manageRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage rules'**
+  String get manageRules;
+
+  /// No description provided for @manageRuleSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage rule sets'**
+  String get manageRuleSets;
+
+  /// No description provided for @resetDefaultRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default rules'**
+  String get resetDefaultRules;
+
+  /// No description provided for @resetDefaultRulesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current rules with Loop default routing rules for your existing strategy groups?'**
+  String get resetDefaultRulesTip;
+
+  /// No description provided for @unbindRuleSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbind'**
+  String get unbindRuleSet;
+
+  /// No description provided for @unbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbound'**
+  String get unbound;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/loop_mode.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/loop/loop_strategy_groups_view.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -152,12 +156,13 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     final style = ref.watch(proxiesStyleSettingProvider);
     final isLoading = ref.watch(loadingProvider(LoadingTag.proxies));
     final isInit = ref.watch(initProvider);
-    final isUnlisted =
-        !isInit &&
-        ref.watch(
-          currentGroupsStateProvider.select((state) => state.value.isEmpty),
-        );
+    final hasNoGroups = ref.watch(
+      currentGroupsStateProvider.select((state) => state.value.isEmpty),
+    );
+    final isUnlisted = !isInit && hasNoGroups;
     final picker = widget.picker;
+    final showFocusedEmpty =
+        loopFocusedMode && !picker && isInit && hasNoGroups;
     final mobile = ViewScope.isMobileOf(context);
     final locate = IconButtonData(
       glyph: AppGlyphs.locate,
@@ -165,16 +170,37 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       tooltip: context.appLocalizations.scrollToSelected,
     );
     final delay = _isTab && (picker || !mobile) ? _delayAction() : null;
+    final manageGroups = loopFocusedMode && !picker
+        ? IconButtonData(
+            glyph: AppGlyphs.customize,
+            onPressed: () => unawaited(showLoopStrategyGroups(context, ref)),
+            tooltip: context.appLocalizations.manageStrategyGroups,
+          )
+        : null;
     return Scaffold(
       isLoading: isLoading || !isInit,
       resizeToAvoidBottomInset: false,
       searchActions: [if (_isTab) delay ?? locate],
-      iconActions: [?delay, if (_isTab && !picker) locate],
+      iconActions: [?delay, if (_isTab && !picker) locate, ?manageGroups],
       menuItems: picker ? const [] : _buildMenuItems(context, style),
-      title: context.appLocalizations.proxies,
+      title: loopFocusedMode
+          ? context.appLocalizations.proxyGroup
+          : context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
       body: switch (style.type) {
         _ when isUnlisted => const SizedBox.shrink(),
+        _ when showFocusedEmpty => NullStatus(
+          illustration: NullStatusIllustration.proxies,
+          label: context.appLocalizations.nullTip(
+            context.appLocalizations.proxyGroup,
+          ),
+          action: TonalButton(
+            size: TonalButtonSize.bar,
+            glyph: AppGlyphs.customize,
+            label: context.appLocalizations.manageStrategyGroups,
+            onPressed: () => unawaited(showLoopStrategyGroups(context, ref)),
+          ),
+        ),
         ProxiesType.tab => _tabView,
         ProxiesType.list => const ProxiesListView(),
       },

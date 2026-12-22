@@ -5173,4 +5173,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => '未生成';
+
+  @override
+  String get subscriptions => 'サブスクリプション';
+
+  @override
+  String get manualNodes => '手動ノード';
+
+  @override
+  String get addSubscription => 'サブスクリプションを追加';
+
+  @override
+  String get addManualNode => '手動ノードを追加';
+
+  @override
+  String get manageStrategyGroups => '戦略グループを管理';
+
+  @override
+  String get defaultStrategy => 'デフォルト戦略';
+
+  @override
+  String get syncAllSources => '全ノードソースを同期';
+
+  @override
+  String syncAllSourcesDesc(Object nodes, Object subscriptions) {
+    return '$nodes 個の手動ノード、$subscriptions 件のサブスクリプション';
+  }
+
+  @override
+  String get seedDefaultGroups => 'デフォルト戦略グループを初期化';
+
+  @override
+  String get seedDefaultGroupsTip =>
+      '不足しているデフォルト戦略グループとルールを追加しますか？既存のものは上書きされません。';
+
+  @override
+  String get manageManualNodes => 'すべての手動ノードを管理';
+
+  @override
+  String get noSubscriptionsTip => 'サブスクリプションリンクを追加するか、ファイルをインポートしてください';
+
+  @override
+  String get moveUp => '上に移動';
+
+  @override
+  String get moveDown => '下に移動';
+
+  @override
+  String get manageRules => 'ルールを管理';
+
+  @override
+  String get manageRuleSets => 'ルールセットを管理';
+
+  @override
+  String get resetDefaultRules => 'デフォルトルールを復元';
+
+  @override
+  String get resetDefaultRulesTip =>
+      '現在のルールを、既存の戦略グループに合わせた Loop のデフォルトルールに置き換えますか？';
+
+  @override
+  String get unbindRuleSet => 'バインド解除';
+
+  @override
+  String get unbound => '未バインド';
 }
