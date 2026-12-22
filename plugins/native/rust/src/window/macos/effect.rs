@@ -121,6 +121,22 @@ impl EffectHost {
         Some(host)
     }
 
+    pub fn uninstall(self, window: &NSWindow) {
+        self.remove_glass();
+        let flutter_view = self.flutter.view();
+        flutter_view.removeFromSuperview();
+        self.flutter.removeFromParentViewController();
+        let frame = window.frame();
+        window.setContentViewController(None);
+        window.setFrame_display(frame, false);
+    }
+
+    pub fn focus_flutter_view(&self, window: &NSWindow) {
+        let wrapper = self.flutter.view();
+        let target = wrapper.subviews().firstObject().unwrap_or(wrapper);
+        window.makeFirstResponder(Some(&target));
+    }
+
     fn attach_flutter_view(&self) {
         let flutter_view = self.flutter.view();
         let effect_view: &NSView = &self.effect_view;

@@ -41,12 +41,12 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       }
     });
     ref.listenManual(groupsProvider, (prev, next) {
-      if (prev != next) {
+      if (prev != next && ref.read(appVisibleProvider)) {
         unawaited(precacheTargetIcons(next.map((group) => group.icon)));
       }
     }, fireImmediately: true);
     ref.listenManual(iconSetsProvider, (_, next) {
-      if (next.value case final iconSets?) {
+      if (next.value case final iconSets? when ref.read(appVisibleProvider)) {
         unawaited(
           precacheTargetIcons(iconSets.map((iconSet) => iconSet.cover)),
         );
@@ -104,9 +104,21 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     };
   }
 
+  void _releaseHiddenCaches() {
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    clearTargetIconCaches();
+    PlatformDispatcher.instance.resetInternalState();
+  }
+
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     _updateVisible(state);
+    if (system.isDesktop && state == AppLifecycleState.hidden) {
+      _releaseHiddenCaches();
+      return;
+    }
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
       // A certificate removed meanwhile stops decryption before the next start.

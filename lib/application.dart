@@ -151,53 +151,73 @@ class ApplicationState extends ConsumerState<Application> {
         );
         final themeProps = ref.watch(themeSettingProvider);
         final textScale = themeProps.textScale;
-        final prismApp = PrismApp(
-          debugShowCheckedModeBanner: false,
-          navigatorKey: globalState.navigatorKey,
-          onNavigationNotification: (_) => true,
-          localizationsDelegates: const [
-            appLocalizationsDelegate,
-            AppUiLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-          ],
-          builder: (context, child) {
-            return buildManagerStack(
-              isDesktop: system.isDesktop,
-              onConnectivityChanged: _handleConnectivityChanged,
-              terminateSignals: _terminateSignals,
-              child: child!,
-            );
-          },
-          title: appTitle(developerBuild: ref.watch(isDeveloperBuildProvider)),
-          locale: getLocaleForString(locale),
-          supportedLocales: AppLocalizations.supportedLocales,
-          themeMode: themeProps.themeMode,
-          theme: watchAppTheme(ref, Brightness.light),
-          darkTheme: watchAppTheme(ref, Brightness.dark),
-          textScale: textScale.enable ? textScale.scale : null,
-          minTextScale: minTextScale,
-          maxTextScale: maxTextScale,
-          liquidGlass: switch (themeProps.liquidGlass) {
-            LiquidGlassMode.none => null,
-            LiquidGlassMode.ultra => LiquidGlassQuality.ultra,
-            LiquidGlassMode.standard => LiquidGlassQuality.standard,
-          },
-          emojiFont: (family: FontFamily.twEmoji.value, pattern: emojiPattern),
-          stackedBanners: !ref.watch(isMobileViewProvider),
-          bannerTopInset: ref.watch(overlayTopOffsetProvider),
-          remoteFocus: system.isTV,
-          floatingKeyboard: app?.floatingKeyboard,
-          onGenerateRoute: (settings) => HomeRoute(
-            settings: settings,
-            builder: (_) => KeyboardInsetHold(child: child!),
-          ),
+        final appVisible = ref.watch(appVisibleProvider);
+        final title = appTitle(
+          developerBuild: ref.watch(isDeveloperBuildProvider),
         );
+        final lightTheme = watchAppTheme(ref, Brightness.light);
+        final darkTheme = watchAppTheme(ref, Brightness.dark);
+        final stackedBanners = !ref.watch(isMobileViewProvider);
+        final bannerTopInset = ref.watch(overlayTopOffsetProvider);
         final desktopWindow = window;
+        Widget buildApp(bool windowShown) {
+          final glassActive = appVisible && windowShown;
+          return PrismApp(
+            debugShowCheckedModeBanner: false,
+            navigatorKey: globalState.navigatorKey,
+            onNavigationNotification: (_) => true,
+            localizationsDelegates: const [
+              appLocalizationsDelegate,
+              AppUiLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            builder: (context, child) {
+              return buildManagerStack(
+                isDesktop: system.isDesktop,
+                onConnectivityChanged: _handleConnectivityChanged,
+                terminateSignals: _terminateSignals,
+                child: child!,
+              );
+            },
+            title: title,
+            locale: getLocaleForString(locale),
+            supportedLocales: AppLocalizations.supportedLocales,
+            themeMode: themeProps.themeMode,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            textScale: textScale.enable ? textScale.scale : null,
+            minTextScale: minTextScale,
+            maxTextScale: maxTextScale,
+            liquidGlass: !glassActive
+                ? null
+                : switch (themeProps.liquidGlass) {
+                    LiquidGlassMode.none => null,
+                    LiquidGlassMode.ultra => LiquidGlassQuality.ultra,
+                    LiquidGlassMode.standard => LiquidGlassQuality.standard,
+                  },
+            emojiFont: (
+              family: FontFamily.twEmoji.value,
+              pattern: emojiPattern,
+            ),
+            stackedBanners: stackedBanners,
+            bannerTopInset: bannerTopInset,
+            remoteFocus: system.isTV,
+            floatingKeyboard: app?.floatingKeyboard,
+            onGenerateRoute: (settings) => HomeRoute(
+              settings: settings,
+              builder: (_) => KeyboardInsetHold(child: child!),
+            ),
+          );
+        }
+
         return desktopWindow == null
-            ? prismApp
+            ? buildApp(true)
             : HiddenWindowFocusGuard(
                 shown: desktopWindow.shown,
-                child: prismApp,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: desktopWindow.shown,
+                  builder: (_, shown, _) => buildApp(shown),
+                ),
               );
       },
       child: const HomePage(),

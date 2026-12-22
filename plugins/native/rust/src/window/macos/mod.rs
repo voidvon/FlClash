@@ -36,6 +36,7 @@ const SCREEN_LOCKED: &str = "com.apple.screenIsLocked";
 const SCREEN_UNLOCKED: &str = "com.apple.screenIsUnlocked";
 const SHOW_ACTIVATION_WAIT_NANOSECONDS: i64 = 500_000_000;
 const SPACE_BEHAVIOR_RESTORE_NANOSECONDS: i64 = 200_000_000;
+const DETACH_VIEW_DELAY_NANOSECONDS: i64 = 150_000_000;
 
 define_class!(
     #[unsafe(super(NSObject))]
@@ -203,6 +204,7 @@ struct State {
     reported_hidden: Cell<bool>,
     unseen: Cell<u8>,
     geometry_generation: Cell<u64>,
+    detach_generation: Cell<u64>,
 }
 
 thread_local! {
@@ -226,6 +228,7 @@ thread_local! {
             reported_hidden: Cell::new(false),
             unseen: Cell::new(0),
             geometry_generation: Cell::new(0),
+            detach_generation: Cell::new(0),
         }
     };
 }
@@ -290,6 +293,9 @@ impl State {
 
     fn order_in(&self, window: &NSWindow) {
         window.makeKeyAndOrderFront(None);
+        if let Some(host) = self.host.borrow().as_ref() {
+            host.focus_flutter_view(window);
+        }
         if window.isVisible() {
             self.became_visible();
         }
@@ -297,6 +303,51 @@ impl State {
             DispatchTime::NOW.time(SPACE_BEHAVIOR_RESTORE_NANOSECONDS),
             || STATE.with(State::restore_space_behavior),
         );
+    }
+
+    fn schedule_detach_flutter_view(&self) {
+        let generation = self.detach_generation.get().wrapping_add(1);
+        self.detach_generation.set(generation);
+        let _ = DispatchQueue::main().after(
+            DispatchTime::NOW.time(DETACH_VIEW_DELAY_NANOSECONDS),
+            move || {
+                STATE.with(|state| {
+                    if state.detach_generation.get() != generation || state.show_pending.get() {
+                        return;
+                    }
+                    if let Some(window) = state.window() {
+                        if !window.isVisible() {
+                            state.detach_flutter_view(&window);
+                        }
+                    }
+                });
+            },
+        );
+    }
+
+    fn detach_flutter_view(&self, window: &NSWindow) {
+        if is_full_screen_window(window) || !window.respondsToSelector(sel!(detachFlutterView)) {
+            return;
+        }
+        if let Some(host) = self.host.borrow_mut().take() {
+            host.uninstall(window);
+        }
+        let _: () = unsafe { msg_send![window, detachFlutterView] };
+    }
+
+    fn ensure_flutter_view(&self, window: &NSWindow, mtm: MainThreadMarker) {
+        self.detach_generation
+            .set(self.detach_generation.get().wrapping_add(1));
+        if self.host.borrow().is_some() || !window.respondsToSelector(sel!(attachFlutterView)) {
+            return;
+        }
+        let attached: bool = unsafe { msg_send![window, attachFlutterView] };
+        if !attached {
+            return;
+        }
+        let host = EffectHost::install(window, mtm);
+        *self.host.borrow_mut() = host;
+        self.apply_style(window, mtm);
     }
 
     fn restore_space_behavior(&self) {
@@ -573,8 +624,12 @@ pub fn ensure_initialized() -> Result<(), String> {
 pub fn show() -> Result<(), String> {
     on_main(|state, mtm| {
         let window = state.require_window()?;
+        state.ensure_flutter_view(&window, mtm);
         if window.isVisible() {
             window.makeKeyAndOrderFront(None);
+            if let Some(host) = state.host.borrow().as_ref() {
+                host.focus_flutter_view(&window);
+            }
             #[allow(deprecated)]
             NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
         } else if !state.show_pending.get() {
@@ -590,6 +645,9 @@ pub fn hide() -> Result<(), String> {
         state.show_pending.set(false);
         state.restore_space_behavior();
         window.orderOut(None);
+        state.reported_hidden.set(true);
+        emit(WindowSignal::LifecycleHidden);
+        state.schedule_detach_flutter_view();
         Ok(())
     })
 }
@@ -612,6 +670,9 @@ pub fn focus() -> Result<(), String> {
 
 pub fn close() -> Result<(), String> {
     on_main(|state, _| {
+        state
+            .detach_generation
+            .set(state.detach_generation.get().wrapping_add(1));
         state.require_window()?.performClose(None);
         Ok(())
     })
