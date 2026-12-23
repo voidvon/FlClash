@@ -1084,7 +1084,7 @@ void main() {
             type: DioExceptionType.receiveTimeout,
           ),
         ),
-      baseUrl: 'http://127.0.0.1:47890',
+      baseUrl: 'http://127.0.0.1:47891',
     );
     final lifecycle = DesktopCoreLifecycle(
       transport: transport,

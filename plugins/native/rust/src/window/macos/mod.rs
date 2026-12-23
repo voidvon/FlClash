@@ -31,9 +31,9 @@ use objc2_foundation::{
 use std::cell::{Cell, RefCell};
 use std::sync::{mpsc, Mutex, Once};
 
-const SHOULD_TERMINATE: &str = "FlClashApplicationShouldTerminate";
-const REOPEN: &str = "FlClashApplicationReopen";
-const OPEN_LINK: &str = "FlClashApplicationOpenLink";
+const SHOULD_TERMINATE: &str = "VaneApplicationShouldTerminate";
+const REOPEN: &str = "VaneApplicationReopen";
+const OPEN_LINK: &str = "VaneApplicationOpenLink";
 // Posted by loginwindow; AppKit declares no constant for them.
 const SCREEN_LOCKED: &str = "com.apple.screenIsLocked";
 const SCREEN_UNLOCKED: &str = "com.apple.screenIsUnlocked";
@@ -44,7 +44,7 @@ const DETACH_VIEW_DELAY_NANOSECONDS: i64 = 150_000_000;
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "FlClashWindowDelegate"]
+    #[name = "VaneWindowDelegate"]
     struct Delegate;
 
     unsafe impl NSObjectProtocol for Delegate {}

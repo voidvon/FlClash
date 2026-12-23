@@ -53,7 +53,7 @@ use tokio::sync::Semaphore;
     all(feature = "windows-service", target_os = "windows"),
     target_os = "linux"
 )))]
-const LISTEN_PORT: u16 = 47890;
+const LISTEN_PORT: u16 = 47891;
 const MAX_HEADER_BYTES: usize = 16 * 1024;
 const HEADER_READ_TIMEOUT: Duration = Duration::from_secs(5);
 const SHUTDOWN_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
@@ -653,10 +653,9 @@ mod tests {
     use std::io;
 
     #[cfg(not(target_os = "linux"))]
-    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdef";
+    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\VaneCore_0123456789abcdef0123456789abcdef";
     #[cfg(target_os = "linux")]
-    const ALLOWED_CORE_ADDRESS: &str =
-        "/run/user/1000/FlClash/0123456789abcdef0123456789abcdef.sock";
+    const ALLOWED_CORE_ADDRESS: &str = "/run/user/1000/Vane/0123456789abcdef0123456789abcdef.sock";
 
     async fn response_bytes(response: HttpResponse) -> Bytes {
         response.into_body().collect().await.unwrap().to_bytes()
@@ -684,7 +683,7 @@ mod tests {
 
     #[tokio::test]
     async fn ping_returns_running_helper_path_for_verified_core() {
-        let response = ping_response(Ok(PathBuf::from("FlClashHelperService.exe")));
+        let response = ping_response(Ok(PathBuf::from("VaneHelperService.exe")));
 
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(
@@ -693,7 +692,7 @@ mod tests {
         );
         assert_eq!(
             response_bytes(response).await,
-            Bytes::from_static(b"FlClashHelperService.exe")
+            Bytes::from_static(b"VaneHelperService.exe")
         );
     }
 
@@ -933,9 +932,9 @@ mod tests {
             let dir = {
                 let run_dir = PathBuf::from(format!("/run/user/{uid}"));
                 if run_dir.is_dir() {
-                    run_dir.join("FlClash")
+                    run_dir.join("Vane")
                 } else {
-                    PathBuf::from("/tmp/FlClash")
+                    PathBuf::from("/tmp/Vane")
                 }
             };
             std::fs::create_dir_all(&dir).expect("create Core socket directory");
@@ -946,10 +945,10 @@ mod tests {
             let _ = std::fs::remove_file(&path);
             let listener =
                 std::os::unix::net::UnixListener::bind(&path).expect("bind test Core socket");
-            let prev_uid = std::env::var_os("FLCLASH_HELPER_OWNER_UID");
-            let prev_gid = std::env::var_os("FLCLASH_HELPER_OWNER_GID");
-            std::env::set_var("FLCLASH_HELPER_OWNER_UID", uid.to_string());
-            std::env::set_var("FLCLASH_HELPER_OWNER_GID", gid.to_string());
+            let prev_uid = std::env::var_os("VANE_HELPER_OWNER_UID");
+            let prev_gid = std::env::var_os("VANE_HELPER_OWNER_GID");
+            std::env::set_var("VANE_HELPER_OWNER_UID", uid.to_string());
+            std::env::set_var("VANE_HELPER_OWNER_GID", gid.to_string());
             Self {
                 path,
                 _listener: listener,
@@ -968,12 +967,12 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_file(&self.path);
             match &self.prev_uid {
-                Some(v) => std::env::set_var("FLCLASH_HELPER_OWNER_UID", v),
-                None => std::env::remove_var("FLCLASH_HELPER_OWNER_UID"),
+                Some(v) => std::env::set_var("VANE_HELPER_OWNER_UID", v),
+                None => std::env::remove_var("VANE_HELPER_OWNER_UID"),
             }
             match &self.prev_gid {
-                Some(v) => std::env::set_var("FLCLASH_HELPER_OWNER_GID", v),
-                None => std::env::remove_var("FLCLASH_HELPER_OWNER_GID"),
+                Some(v) => std::env::set_var("VANE_HELPER_OWNER_GID", v),
+                None => std::env::remove_var("VANE_HELPER_OWNER_GID"),
             }
         }
     }
@@ -1104,7 +1103,7 @@ mod tests {
             for (header, value) in [
                 ("origin", "https://attacker.test"),
                 ("origin", "null"),
-                ("host", "attacker.test:47890"),
+                ("host", "attacker.test:47891"),
             ] {
                 let response =
                     handle_request(build_request(method, path, &[(header, value)], None)).await;
@@ -1116,8 +1115,8 @@ mod tests {
             }
         }
         for host in [
-            "127.0.0.1:47890",
-            "localhost:47890",
+            "127.0.0.1:47891",
+            "localhost:47891",
             env!("HELPER_SERVICE_NAME"),
         ] {
             let response =
@@ -1498,7 +1497,7 @@ mod tests {
             for (header, value) in [
                 ("Origin", "https://attacker.test"),
                 ("Origin", "null"),
-                ("Host", "attacker.test:47890"),
+                ("Host", "attacker.test:47891"),
                 ("Host", "127.0.0.1.evil.test"),
             ] {
                 let host_line = if header == "Host" {

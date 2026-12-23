@@ -7,13 +7,13 @@ import 'constant.dart' as constant;
 extension PackageInfoExtension on PackageInfo {
   String get ua => [
     '${constant.appName}/v$version',
-    'clash-verge',
+    'clash.meta',
     'Platform/${Platform.operatingSystem}',
   ].join(' ');
 }
 
-const releaseNotesBeginMarker = '<!-- flclash:changelog:begin -->';
-const releaseNotesEndMarker = '<!-- flclash:changelog:end -->';
+const releaseNotesBeginMarker = '<!-- vane:changelog:begin -->';
+const releaseNotesEndMarker = '<!-- vane:changelog:end -->';
 
 List<String> parseReleaseBody(String? body) {
   if (body == null) return [];

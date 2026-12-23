@@ -25,7 +25,7 @@ file-lines test/common/request_test.dart 716
 file-lines test/core/api/core_client_test.dart 1549
 file-lines test/core/api/proxy_worker_test.dart 668
 file-lines test/core/controller_test.dart 762
-file-lines test/core/desktop/helper_client_test.dart 971
+file-lines test/core/desktop/helper_client_test.dart 970
 file-lines test/core/desktop/lifecycle_test.dart 1206
 file-lines test/core/desktop/transport_test.dart 714
 file-lines test/database/backup_task_test.dart 850

@@ -10,7 +10,7 @@ Uri releasePageUri(String repository, String tag) {
 Map<String, Object> telegramReleaseMessage(String repository, String tag) {
   return {
     'chat_id': telegramChannel,
-    'text': 'FlClash $tag\n${releasePageUri(repository, tag)}',
+    'text': 'Vane $tag\n${releasePageUri(repository, tag)}',
   };
 }
 

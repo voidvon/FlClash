@@ -55,7 +55,7 @@ begin
   end;
 end;
 
-// Another FlClash installation ships processes of the same names, so a name
+// Another Vane installation ships processes of the same names, so a name
 // alone would also end that installation's.
 procedure KillProcesses;
 var
@@ -65,7 +65,7 @@ begin
   AppDir := AddBackslash(ExpandConstant('{app}'));
   StringChangeEx(AppDir, '''', '''''', True);
   Exec('powershell.exe',
-    '-NoProfile -NonInteractive -Command "Get-Process -Name FlClash,FlClashCore,FlClashHelperService -ErrorAction SilentlyContinue | ' +
+    '-NoProfile -NonInteractive -Command "Get-Process -Name Vane,VaneCore,VaneHelperService -ErrorAction SilentlyContinue | ' +
     'Where-Object { $_.Path -and $_.Path.StartsWith(''' + AppDir + ''', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
@@ -75,7 +75,7 @@ var
   HelperPath: String;
   ResultCode: Integer;
 begin
-  HelperPath := ExpandConstant('{app}\\FlClashHelperService.exe');
+  HelperPath := ExpandConstant('{app}\\VaneHelperService.exe');
   if FileExists(HelperPath) then
   begin
     Exec(HelperPath, 'uninstall', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
@@ -106,7 +106,7 @@ end;
 // protocolSchemes, both in lib/common.
 function ProtocolSchemes: TArrayOfString;
 begin
-  Result := ['clash', 'clashmeta', 'flclash'];
+  Result := ['clash', 'clashmeta', 'vane'];
 end;
 
 // Formats match run_value and url_command in plugins/native; the app rewrites
@@ -185,10 +185,10 @@ end;
 // windows/runner/Runner.rc.
 procedure RemoveUserData;
 begin
-  DelTree(ExpandConstant('{userappdata}\com.follow\clash'), True, True, True);
-  DelTree(ExpandConstant('{localappdata}\com.follow\clash'), True, True, True);
-  RemoveDir(ExpandConstant('{userappdata}\com.follow'));
-  RemoveDir(ExpandConstant('{localappdata}\com.follow'));
+  DelTree(ExpandConstant('{userappdata}\com.voidvon\vane'), True, True, True);
+  DelTree(ExpandConstant('{localappdata}\com.voidvon\vane'), True, True, True);
+  RemoveDir(ExpandConstant('{userappdata}\com.voidvon'));
+  RemoveDir(ExpandConstant('{localappdata}\com.voidvon'));
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

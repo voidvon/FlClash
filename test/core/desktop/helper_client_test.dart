@@ -23,7 +23,7 @@ void main() {
       final adapter = _ResponseAdapter((options) {
         expect(options.path, endsWith('/start'));
         expect(options.data, {
-          'address': r'\\.\pipe\FlClashCore_abc',
+          'address': r'\\.\pipe\VaneCore_abc',
           'sessionId': _sessionId,
         });
         return _jsonResponse({'sessionId': _sessionId, 'pid': 6456});
@@ -31,7 +31,7 @@ void main() {
       final client = _client(adapter);
 
       final response = await client.start(
-        address: r'\\.\pipe\FlClashCore_abc',
+        address: r'\\.\pipe\VaneCore_abc',
         sessionId: _sessionId,
       );
 
@@ -401,7 +401,7 @@ void main() {
     final adapter = _ResponseAdapter((options) {
       expect(options.queryParameters, {'coreSha256': _coreSha256});
       return ResponseBody.fromString(
-        r'C:\Program Files\FlClash\FlClashHelperService.exe',
+        r'C:\Program Files\Vane\VaneHelperService.exe',
         200,
         headers: {
           helperProtocolVersionHeader: [helperProtocolVersion],
@@ -411,8 +411,7 @@ void main() {
     });
     final client = _client(
       adapter,
-      expectedHelperPath: () =>
-          r'C:\Program Files\FlClash\FlClashHelperService.exe',
+      expectedHelperPath: () => r'C:\Program Files\Vane\VaneHelperService.exe',
     );
 
     expect(await client.readiness(), HelperReadiness.ready);
@@ -446,7 +445,7 @@ void main() {
       );
       return HelperClient(
         dio: Dio()..httpClientAdapter = adapter,
-        baseUrl: 'http://127.0.0.1:47890',
+        baseUrl: 'http://127.0.0.1:47891',
         expectedHelperPath: () => installed,
         packagedHelperPath: () => packaged,
         readCoreSha256: () async => _coreSha256,
@@ -474,7 +473,7 @@ void main() {
               },
             ),
           ),
-        baseUrl: 'http://127.0.0.1:47890',
+        baseUrl: 'http://127.0.0.1:47891',
         expectedHelperPath: () => installed,
         packagedHelperPath: () => packaged,
         readCoreSha256: () async => _coreSha256,
@@ -934,7 +933,7 @@ HelperClient _client(
   final dio = Dio()..httpClientAdapter = adapter;
   return HelperClient(
     dio: dio,
-    baseUrl: 'http://127.0.0.1:47890',
+    baseUrl: 'http://127.0.0.1:47891',
     expectedHelperPath: expectedHelperPath ?? () => r'C:\Helper.exe',
     readCoreSha256: readCoreSha256 ?? () async => _coreSha256,
   );

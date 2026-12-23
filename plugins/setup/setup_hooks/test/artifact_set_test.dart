@@ -47,7 +47,7 @@ void main() {
   }
 
   Map<String, String> set(String version) => {
-    'FlClashCore': source('FlClashCore', 'core-$version', executable: true),
+    'VaneCore': source('VaneCore', 'core-$version', executable: true),
     'libconcord_tsnet.so': source('libconcord_tsnet.so', 'library-$version'),
   };
 
@@ -56,17 +56,15 @@ void main() {
 
     expect(setDir(), published);
     expect(installed(), {
-      'FlClashCore': 'core-a',
+      'VaneCore': 'core-a',
       'libconcord_tsnet.so': 'library-a',
       manifestName: allOf(
         contains('"coreSha256":"$coreSha256"'),
-        contains(
-          '"files":["FlClashCore","libconcord_tsnet.so","$manifestName"]',
-        ),
+        contains('"files":["VaneCore","libconcord_tsnet.so","$manifestName"]'),
       ),
     });
     if (!Platform.isWindows) {
-      final mode = File(p.join(published, 'FlClashCore')).statSync().mode;
+      final mode = File(p.join(published, 'VaneCore')).statSync().mode;
       expect(mode & 0x49, 0x49);
     }
   });
@@ -75,7 +73,7 @@ void main() {
     await publishSet(dir, set('a'));
 
     expect(installed(), {
-      'FlClashCore': 'core-a',
+      'VaneCore': 'core-a',
       'libconcord_tsnet.so': 'library-a',
     });
   });
@@ -89,19 +87,19 @@ void main() {
       // fails after the Core's.
       await expectLater(
         publishSet(dir, {
-          'FlClashCore': source('FlClashCore', 'core-b'),
+          'VaneCore': source('VaneCore', 'core-b'),
           'missing/libconcord_tsnet.so': source('lib', 'library-b'),
         }),
         throwsA(isA<FileSystemException>()),
       );
 
       expect(installed(), {
-        'FlClashCore': 'core-a',
+        'VaneCore': 'core-a',
         'libconcord_tsnet.so': 'library-a',
       });
 
       await publishSet(dir, set('b'));
-      expect(installed()['FlClashCore'], 'core-b');
+      expect(installed()['VaneCore'], 'core-b');
     },
   );
 
@@ -111,16 +109,15 @@ void main() {
     final published = await publishSet(dir, set('b'));
 
     expect(published, isNot(old));
-    expect(installed()['FlClashCore'], 'core-b');
-    expect(File(p.join(old, 'FlClashCore')).readAsStringSync(), 'core-a');
+    expect(installed()['VaneCore'], 'core-b');
+    expect(File(p.join(old, 'VaneCore')).readAsStringSync(), 'core-a');
   });
 
   test('an unchanged set writes nothing', () async {
     final published = await publishSet(dir, set('a'));
     final old = DateTime(2000);
     final current = File(p.join(dir, currentName))..setLastModifiedSync(old);
-    final core = File(p.join(published, 'FlClashCore'))
-      ..setLastModifiedSync(old);
+    final core = File(p.join(published, 'VaneCore'))..setLastModifiedSync(old);
 
     expect(await publishSet(dir, set('a')), published);
     expect(current.lastModifiedSync(), old);
@@ -132,7 +129,7 @@ void main() {
     await publishSet(dir, set('b'));
 
     expect(await publishSet(dir, set('a')), first);
-    expect(installed()['FlClashCore'], 'core-a');
+    expect(installed()['VaneCore'], 'core-a');
   });
 
   group('a set that no longer holds what it was published with fails', () {
@@ -145,7 +142,7 @@ void main() {
           File(p.join(set, manifestName)).deleteSync(),
       if (!Platform.isWindows)
         'the Core without its execute bit': (set) =>
-            Process.runSync('chmod', ['644', p.join(set, 'FlClashCore')]),
+            Process.runSync('chmod', ['644', p.join(set, 'VaneCore')]),
     };
     for (final MapEntry(key: damage, value: apply) in damages.entries) {
       test(damage, () async {
@@ -167,7 +164,7 @@ void main() {
     await publishSet(arm, set('b'));
 
     expect(setDir(), x64);
-    expect(installed()['FlClashCore'], 'core-a');
+    expect(installed()['VaneCore'], 'core-a');
   });
 
   test('refuses an invalid Core SHA256', () {

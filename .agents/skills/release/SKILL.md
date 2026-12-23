@@ -5,13 +5,13 @@ description: Use when cutting a stable or prerelease FlClash release, editing ch
 
 # Release
 
-## Loop Fork Releases
+## Vane Releases
 
-For releases published on `voidvon/FlClash` (FlClash Loop):
+For releases published on `voidvon/Vane` (formerly `FlClash Loop`):
 
-- **Release title**: version number only (e.g. `1.0.0`, `0.9.7-1`) — no app name prefix (`FlClash Loop`), no `v` prefix, and no OS/arch suffix such as `(macOS arm64)`.
+- **Release title**: version number only (e.g. `1.0.0`, `0.9.7-1`) — no app name prefix (`Vane`), no `v` prefix, and no OS/arch suffix such as `(macOS arm64)`.
 - **Release notes**: do not label the release as a single platform/architecture build (e.g. omit `macOS Apple Silicon (arm64) 发布版本`), because installers for other operating systems may be attached to the same release.
-- **Asset names**: do not include `-nightly.<YYYYMMDD>.<sha7>` in installer or checksum filenames; use `FlClash-<version>-<os>-<arch>[-<form>].<ext>` and `FlClash-<version>-SHA256SUMS`. Because `tool/package.dart` falls back to `nightly.<date>.<sha7>` when `HEAD` has no `vX.Y.Z` tag and `--tag` is omitted, pass `--tag v<X.Y.Z>` (matching the base version) when packaging, and keep `SHA256SUMS` and the release notes checksum block aligned with the final filenames.
+- **Asset names**: do not include `-nightly.<YYYYMMDD>.<sha7>` in installer or checksum filenames; use `Vane-<version>-<os>-<arch>[-<form>].<ext>` and `Vane-<version>-SHA256SUMS`. Because `tool/package.dart` falls back to `nightly.<date>.<sha7>` when `HEAD` has no `vX.Y.Z` tag and `--tag` is omitted, pass `--tag v<X.Y.Z>` (matching the base version) when packaging, and keep `SHA256SUMS` and the release notes checksum block aligned with the final filenames.
 
 ## Changelog
 

@@ -124,7 +124,7 @@
 
   // tool/package.dart check parses these names from this file to hold each release to them.
   function assetName(release, id) {
-    return `FlClash-${release.version}-${id}`;
+    return `Vane-${release.version}-${id}`;
   }
 
   function assetHref(release, name) {
@@ -368,29 +368,17 @@
       case 'android':
         return [
           tip(
-            'tipFdroidTitle',
-            'tipFdroid',
-            el(
-              'p',
-              {},
-              el('a', {
-                href: 'https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
-                text: t('tipFdroidLink'),
-              }),
-            ),
-          ),
-          tip(
             'tipIntentTitle',
             'tipIntent',
             commandBlock(
-              ['com.follow.clash.action.START', 'com.follow.clash.action.STOP', 'com.follow.clash.action.TOGGLE'].join(
+              ['com.voidvon.vane.action.START', 'com.voidvon.vane.action.STOP', 'com.voidvon.vane.action.TOGGLE'].join(
                 '\n',
               ),
             ),
           ),
         ];
       case 'macos':
-        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap chen08209/tap\nbrew install --cask flclash'))];
+        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap voidvon/tap\nbrew install --cask vane'))];
       case 'linux':
         return [tip('tipTrayTitle', 'tipTray')];
       default:
@@ -597,7 +585,7 @@
 
   function rememberLang(lang) {
     try {
-      localStorage.setItem('flclash.lang', lang);
+      localStorage.setItem('vane.lang', lang);
     } catch {}
   }
 

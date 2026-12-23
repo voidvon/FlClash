@@ -423,7 +423,7 @@ void main() {
         expect(await store().remove(_ca), MitmRemoveOutcome.removed);
 
         expect(elevated, [
-          ['/bin/sh', '-c', LinuxMitmTrustStore.removeScript, 'flclash'],
+          ['/bin/sh', '-c', LinuxMitmTrustStore.removeScript, 'vane'],
         ]);
       });
 
@@ -549,13 +549,7 @@ void main() {
 
       final pemPath = '${root.path}/temp-0/cert.pem';
       expect(elevated, [
-        [
-          '/bin/sh',
-          '-c',
-          LinuxMitmTrustStore.installScript,
-          'flclash',
-          pemPath,
-        ],
+        ['/bin/sh', '-c', LinuxMitmTrustStore.installScript, 'vane', pemPath],
       ]);
       final db = 'sql:${database('/.pki/nssdb')}';
       expect(processes.argumentsOf('${root.path}/bin/certutil'), [

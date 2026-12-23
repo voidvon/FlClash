@@ -10,7 +10,7 @@ object Mobile {
         try {
             System.loadLibrary("core_jni")
         } finally {
-            Log.d("FlClash", "Core startup Core.load ${(System.nanoTime() - start) / 1000} us")
+            Log.d("Vane", "Core startup Core.load ${(System.nanoTime() - start) / 1000} us")
         }
     }
 

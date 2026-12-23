@@ -1,6 +1,6 @@
-id=flclash_mitm_ca
-name=FlClash MITM CA
+id=vane_mitm_ca
+name=Vane MITM CA
 version=1
 versionCode=1
-author=FlClash
-description=Adds FlClash's MITM certificate to the system's trusted CAs.
+author=Vane
+description=Adds Vane's MITM certificate to the system's trusted CAs.

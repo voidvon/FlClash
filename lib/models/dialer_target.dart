@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
-const internalDialerGroupPrefix = '__flclash_dialer_';
+const internalDialerGroupPrefix = '__vane_dialer_';
 const _providerDialerSeparator = '\u001f';
 const _providerDialerPrefix = '\u001fprovider\u001f';
 

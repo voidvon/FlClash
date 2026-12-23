@@ -7,7 +7,7 @@ import 'package:fl_clash/models/dialer_target.dart';
 
 export 'package:fl_clash/loop/loop_rules.dart';
 
-const loopWorkspaceLabel = 'Loop';
+const loopWorkspaceLabel = 'Vane';
 
 const loopRegionGroups = <(String, String)>[
   ('HK', r'(?i)香港|hong.?kong|\bHK\b|🇭🇰'),

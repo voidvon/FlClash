@@ -262,7 +262,7 @@ void main() {
         [
           '-c',
           macosSwapScript,
-          'flclash-update',
+          'vane-update',
           '${pid ?? await exitedPid()}',
           app,
           staged,

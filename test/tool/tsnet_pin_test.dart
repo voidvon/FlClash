@@ -48,20 +48,19 @@ void main() {
         (
           os: ReleaseOs.linux,
           bundle: 'build/linux/arm64/release/bundle',
-          core: 'FlClashCore',
+          core: 'VaneCore',
           library: 'libconcord_tsnet.so',
         ),
         (
           os: ReleaseOs.windows,
           bundle: 'build/windows/arm64/runner/Release',
-          core: 'FlClashCore.exe',
+          core: 'VaneCore.exe',
           library: 'concord_tsnet.dll',
         ),
         (
           os: ReleaseOs.macos,
-          bundle:
-              'build/macos/Build/Products/Release/FlClash.app/Contents/MacOS',
-          core: 'FlClashCore',
+          bundle: 'build/macos/Build/Products/Release/Vane.app/Contents/MacOS',
+          core: 'VaneCore',
           library: 'libconcord_tsnet.dylib',
         ),
       ];

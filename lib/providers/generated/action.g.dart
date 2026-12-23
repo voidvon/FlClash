@@ -716,7 +716,7 @@ final class ClashProvidersActionProvider
 }
 
 String _$clashProvidersActionHash() =>
-    r'e687707d78bff2be6570ab6f551bc8905274423f';
+    r'7ad3292f6059ceb1373f132e624f218d6dbf0d56';
 
 abstract class _$ClashProvidersAction extends $Notifier<void> {
   void build();
