@@ -76,15 +76,31 @@ be checked against the new SDK with a plain `diff` of that file between the two 
   `NSApp.windows` is visible, and the tray's `NSStatusBarWindow` always is. Activating the app while its window was
   minimized or hidden, such as Cmd-Tab back to a minimized window, reported `resumed`, and the next deactivation
   `inactive`, so frames ran until the window was shown again.
-- **Workaround:** `native`'s window module observes will-become-active and will-resign-active and, once the engine
-  has answered, has `AppLifecycleState.hidden` sent on `flutter/lifecycle` while its window is not visible
-  (`applicationActivityChanged:` in `plugins/native/rust/src/window/macos/mod.rs`). A window brought back without another activation change
-  would then wait on an occlusion notification macOS does not always post, keeping its last frame, so `show` and a
-  deminiaturize hand the state back (`became_visible`).
+- **Workaround:** `native`'s window module observes will-become-active, will-resign-active, did-resign-active, and
+  occlusion changes and, once the engine has answered, schedules `AppLifecycleState.hidden` on `flutter/lifecycle`
+  through `NSRunLoop.mainRunLoop.performBlock` while its window is not visible (`applicationActivityChanged:` and
+  `applicationStateChanged:` in `plugins/native/rust/src/window/macos/mod.rs`). A window brought back without another
+  activation change would then wait on an occlusion notification macOS does not always post, keeping its last frame,
+  so `show` and a deminiaturize hand the state back (`became_visible`).
 - **Remove when:** the engine ignores status item windows on activation; 3.50.3's `handleWillBecomeActive` still
   resumes for any visible window. Check without the workaround: minimize the
   window, switch to another app, then Cmd-Tab back without restoring it; the log must stay at
   `AppLifecycleState.hidden`.
+
+## macOS headless engine spins vsync at zero timestamp when detached
+
+- **Bug:** `-[FlutterEngine onVSync:]` in `FlutterEngine.mm` looks up an attached `FlutterVSyncWaiter` and, when
+  none exists (`engine.viewController == nil`), synchronously invokes `FlutterEngineOnVsync(engine, baton, 0, 0)`.
+  With zero timestamps, active tickers never advance past `Duration.zero` and request another frame immediately,
+  spinning `FlutterRunLoop`'s `CFRunLoopSource0` at 100% CPU and starving `DispatchQueue.main` so tray `show` calls
+  never execute.
+- **Workaround:** `plugins/native/rust/src/window/macos/vsync.rs`, installed from `ensureInitialized`, replaces
+  `-[FlutterEngine onVSync:]` to park batons while the Flutter view controller is intentionally detached and replays
+  them through the real `FlutterVSyncWaiter` once `attachFlutterView` completes. `on_main` also dispatches through
+  `NSRunLoop.mainRunLoop.performBlock` instead of `DispatchQueue.main`.
+- **Remove when:** `-[FlutterEngine onVSync:]` stops firing zero-delay `(0, 0)` callbacks in headless mode when no
+  view controller is attached. Check without the workaround: hide the window to the tray until `detachFlutterView`
+  runs, interact with the menu bar icon, and confirm CPU stays near 0% and clicking Show opens the window.
 
 ## Linux minimize on Wayland reads as inactive
 

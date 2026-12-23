@@ -214,19 +214,16 @@ class Window implements WindowPort {
   Future<void> toggle() => _visibility.toggle();
 
   Future<void> _showWindow() async {
-    await _turn(true, desktopWindow.show);
+    await desktopWindow.show();
+    _shown.value = true;
     await desktopWindow.focus();
   }
 
-  Future<void> _hideWindow() => _turn(false, desktopWindow.hide);
-
-  /// Turns [shown] ahead of the platform, so focus goes before the window
-  /// does, and back where the platform refuses.
-  Future<void> _turn(bool shown, Future<void> Function() platform) async {
+  Future<void> _hideWindow() async {
     final was = _shown.value;
-    _shown.value = shown;
+    _shown.value = false;
     try {
-      await platform();
+      await desktopWindow.hide();
     } catch (_) {
       _shown.value = was;
       rethrow;

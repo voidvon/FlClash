@@ -1,12 +1,14 @@
 mod back_buffer;
 mod effect;
 mod title_bar;
+mod vsync;
 
 use super::{emit, GEOMETRY_SETTLE_MILLISECONDS};
 use crate::api::window::{
     TitleBarStyle, WindowBounds, WindowBrightness, WindowDisplay, WindowEffect, WindowPoint,
     WindowSignal,
 };
+use block2::RcBlock;
 use dispatch2::{DispatchQueue, DispatchTime};
 use effect::EffectHost;
 use objc2::rc::Retained;
@@ -15,6 +17,7 @@ use objc2::{define_class, msg_send, sel, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSAppearanceNameDarkAqua,
     NSApplication, NSApplicationActivationPolicy, NSApplicationDidBecomeActiveNotification,
+    NSApplicationDidChangeOcclusionStateNotification, NSApplicationDidResignActiveNotification,
     NSApplicationWillBecomeActiveNotification, NSApplicationWillResignActiveNotification, NSColor,
     NSEvent, NSFloatingWindowLevel, NSNormalWindowLevel, NSScreen, NSWindow,
     NSWindowCollectionBehavior, NSWindowDelegate, NSWindowStyleMask, NSWindowTitleVisibility,
@@ -23,10 +26,10 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{
     NSArray, NSDistributedNotificationCenter, NSNotification, NSNotificationCenter,
-    NSNotificationName, NSObject, NSPoint, NSRect, NSSize, NSString,
+    NSNotificationName, NSObject, NSPoint, NSRect, NSRunLoop, NSSize, NSString,
 };
 use std::cell::{Cell, RefCell};
-use std::sync::Once;
+use std::sync::{mpsc, Mutex, Once};
 
 const SHOULD_TERMINATE: &str = "FlClashApplicationShouldTerminate";
 const REOPEN: &str = "FlClashApplicationReopen";
@@ -105,20 +108,19 @@ define_class!(
     }
 
     impl Delegate {
-        // The engine resumes on activation if any app window is visible, and
-        // the status item's always is.
         #[unsafe(method(applicationActivityChanged:))]
         fn application_activity_changed(&self, notification: &NSNotification) {
             let active = &*notification.name() == unsafe { NSApplicationWillBecomeActiveNotification };
             STATE.with(|state| state.active.set(active));
-            DispatchQueue::main().exec_async(|| {
-                STATE.with(|state| {
-                    if state.window().is_some_and(|window| !window.isVisible()) {
-                        state.reported_hidden.set(true);
-                        emit(WindowSignal::LifecycleHidden);
-                    }
-                });
-            });
+            schedule_hidden_reassert();
+        }
+
+        #[unsafe(method(applicationStateChanged:))]
+        fn application_state_changed(&self, notification: &NSNotification) {
+            if &*notification.name() == unsafe { NSApplicationDidResignActiveNotification } {
+                STATE.with(|state| state.active.set(false));
+            }
+            schedule_hidden_reassert();
         }
 
         #[unsafe(method(screensSlept:))]
@@ -153,7 +155,11 @@ define_class!(
 
         #[unsafe(method(applicationDidBecomeActive:))]
         fn application_did_become_active(&self, _notification: &NSNotification) {
-            STATE.with(State::finish_show);
+            STATE.with(|state| {
+                state.active.set(true);
+                state.finish_show();
+            });
+            schedule_hidden_reassert();
         }
 
         #[unsafe(method(shouldTerminate:))]
@@ -332,6 +338,7 @@ impl State {
         if let Some(host) = self.host.borrow_mut().take() {
             host.uninstall(window);
         }
+        vsync::set_detached(true);
         let _: () = unsafe { msg_send![window, detachFlutterView] };
     }
 
@@ -339,6 +346,7 @@ impl State {
         self.detach_generation
             .set(self.detach_generation.get().wrapping_add(1));
         if self.host.borrow().is_some() || !window.respondsToSelector(sel!(attachFlutterView)) {
+            vsync::resume_after_attach(mtm);
             return;
         }
         let attached: bool = unsafe { msg_send![window, attachFlutterView] };
@@ -348,6 +356,7 @@ impl State {
         let host = EffectHost::install(window, mtm);
         *self.host.borrow_mut() = host;
         self.apply_style(window, mtm);
+        vsync::resume_after_attach(mtm);
     }
 
     fn restore_space_behavior(&self) {
@@ -477,10 +486,27 @@ fn color(argb: u32) -> Retained<NSColor> {
     NSColor::colorWithRed_green_blue_alpha(red, green, blue, alpha)
 }
 
+fn schedule_hidden_reassert() {
+    unsafe {
+        NSRunLoop::mainRunLoop().performBlock(&RcBlock::new(|| {
+            STATE.with(|state| {
+                if !state.show_pending.get()
+                    && state.window().is_some_and(|window| !window.isVisible())
+                {
+                    state.reported_hidden.set(true);
+                    emit(WindowSignal::LifecycleHidden);
+                }
+            });
+        }));
+    }
+}
+
+// Dispatches via `NSRunLoop` blocks rather than `DispatchQueue.main` so a busy
+// `CFRunLoopSource0` (such as `FlutterRunLoop`) cannot starve main-thread calls.
 fn on_main<T, F>(f: F) -> Result<T, String>
 where
-    T: Send,
-    F: FnOnce(&State, MainThreadMarker) -> Result<T, String> + Send,
+    T: Send + 'static,
+    F: FnOnce(&State, MainThreadMarker) -> Result<T, String> + Send + 'static,
 {
     let run = |f: F| {
         let mtm = MainThreadMarker::new().expect("runs on the main thread");
@@ -489,9 +515,16 @@ where
     if MainThreadMarker::new().is_some() {
         return run(f);
     }
-    let mut result = None;
-    DispatchQueue::main().exec_sync(|| result = Some(run(f)));
-    result.unwrap_or_else(|| Err("The main queue did not run the call".into()))
+    let (tx, rx) = mpsc::sync_channel(1);
+    let task = Mutex::new(Some((f, tx)));
+    let block = RcBlock::new(move || {
+        if let Some((f, tx)) = task.lock().ok().and_then(|mut slot| slot.take()) {
+            let _ = tx.send(run(f));
+        }
+    });
+    unsafe { NSRunLoop::mainRunLoop().performBlock(&block) };
+    rx.recv()
+        .unwrap_or_else(|_| Err("The main run loop did not run the call".into()))
 }
 
 pub(super) fn observe() {
@@ -517,6 +550,13 @@ pub(super) fn observe() {
                 });
                 observe(sel!(applicationDidBecomeActive:), unsafe {
                     NSApplicationDidBecomeActiveNotification
+                });
+                let state_changed = sel!(applicationStateChanged:);
+                observe(state_changed, unsafe {
+                    NSApplicationDidResignActiveNotification
+                });
+                observe(state_changed, unsafe {
+                    NSApplicationDidChangeOcclusionStateNotification
                 });
                 observe(
                     sel!(shouldTerminate:),
@@ -608,6 +648,7 @@ pub fn ensure_initialized() -> Result<(), String> {
             return Ok(());
         }
         back_buffer::install();
+        vsync::install();
         let window = find_flutter_window(mtm).ok_or("No window hosts the Flutter view")?;
         let delegate = state.delegate(mtm);
         window.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));

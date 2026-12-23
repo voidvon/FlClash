@@ -25,6 +25,7 @@ const _absent = <String, String>{
   'WindowsLifecycleManager': _engine,
   'windows_lifecycle_manager.cc': _engine,
   'FlutterEngine.mm': _engine,
+  'FlutterVSyncWaiter': _engine,
   'handleWillBecomeActive': _engine,
   'fl_window_state_monitor.cc': _engine,
   'FlViewRendererSubsurface': _engine,

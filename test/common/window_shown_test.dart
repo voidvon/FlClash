@@ -36,4 +36,24 @@ void main() {
     await expectLater(window.show(), throwsStateError);
     expect(window.shown.value, isTrue);
   });
+
+  test('show flips shown after the platform shows the window, '
+      'while hide flips it ahead of hiding', () async {
+    final observed = <String, bool>{};
+    final window = Window();
+    FakeDesktopWindow((call) {
+      observed[call.method] = window.shown.value;
+      return null;
+    }).install();
+    await window.hide();
+    observed.clear();
+
+    await window.show();
+    expect(observed['show'], isFalse);
+    expect(observed['focus'], isTrue);
+
+    observed.clear();
+    await window.hide();
+    expect(observed['hide'], isFalse);
+  });
 }
