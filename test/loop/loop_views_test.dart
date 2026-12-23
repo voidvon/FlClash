@@ -8,12 +8,15 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/profiles/custom/custom_proxy_edit.dart';
 import 'package:fl_clash/views/profiles/custom/groups.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import '../helpers/core_mocks.dart';
 import '../helpers/custom_profile_fakes.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
@@ -218,6 +221,63 @@ void main() {
         await tester.enterText(find.byType(TextField), 'missing-xyz');
         await tester.pumpAndSettle();
         expect(find.text(l10n.noSearchResults), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'opens EditCustomProxyView when editing a manual node from context menu',
+      (tester) async {
+        final mocks = coreMocks();
+        when(
+          () => mocks.api.validateProxies(any()),
+        ).thenAnswer((_) async => const {});
+        final workspace = Profile.custom(label: loopWorkspaceLabel);
+        const node = CustomProxy(
+          id: 2,
+          definition: {
+            'name': 'VLESS-Exit',
+            'type': 'vless',
+            'server': 'exit.example.com',
+            'port': 443,
+            'uuid': '00000000-0000-0000-0000-000000000000',
+          },
+        );
+        final container = ProviderContainer(
+          overrides: [
+            testViewSize(tester, const Size(1000, 900)),
+            coreHandlerProvider.overrideWithValue(mocks.controller),
+            profilesProvider.overrideWith(() => TestProfiles([workspace])),
+            currentProfileIdProvider.overrideWithBuild((_, _) => workspace.id),
+            customProxiesProvider.overrideWith(
+              () => RecordingCustomProxies(const [node]),
+            ),
+            customGroupNamesProvider.overrideWith(
+              (_) => Stream.value(const <String>{}),
+            ),
+            proxyDialersProvider(
+              workspace.id,
+            ).overrideWith(() => _TestProxyDialers()),
+            customProxyCoreErrorsProvider.overrideWith((_) async => const {}),
+          ],
+        );
+        addTearDown(container.dispose);
+        globalState.container = container;
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const TestApp(child: LoopNodesView()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('VLESS-Exit'), buttons: 2);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(currentAppLocalizations.edit));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(EditCustomProxyView), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

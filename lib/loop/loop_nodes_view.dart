@@ -44,7 +44,8 @@ class _LoopNodesViewState extends ConsumerState<LoopNodesView> {
   };
 
   Map<int, String> _manualProxiesById() => {
-    for (final proxy in ref.read(customProxiesProvider).value ?? const [])
+    for (final proxy
+        in ref.read(customProxiesProvider).value ?? const <CustomProxy>[])
       if (proxy.name.isNotEmpty) proxy.id: proxy.name,
   };
 
