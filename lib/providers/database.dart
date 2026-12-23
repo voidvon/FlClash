@@ -236,7 +236,7 @@ class Profiles extends _$Profiles {
       next,
       () => _serial(
         () => database.transaction(() async {
-          await database.proxyGroupsDao.renameUse(
+          await database.renameProxyProvider(
             await database.profilesDao.customIds().get(),
             oldName: previousLabel,
             newName: newProfile.realLabel,

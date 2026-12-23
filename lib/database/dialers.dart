@@ -75,6 +75,58 @@ class ProxyDialersDao extends DatabaseAccessor<Database>
     return stmt.write(ProxyDialersCompanion(target: Value(newName)));
   }
 
+  Future<void> renameProviderTarget(
+    Iterable<int> profileIds, {
+    required String oldProvider,
+    required String newProvider,
+  }) async {
+    final ids = profileIds.toList();
+    if (ids.isEmpty || oldProvider == newProvider) {
+      return;
+    }
+    final rows = await (select(
+      proxyDialers,
+    )..where((t) => t.profileId.isIn(ids))).get();
+    for (final row in rows) {
+      final renamed = renamedProviderDialerTarget(
+        row.target,
+        oldProvider: oldProvider,
+        newProvider: newProvider,
+      );
+      if (renamed != null) {
+        await (update(proxyDialers)..where(
+              (t) =>
+                  t.profileId.equals(row.profileId) &
+                  t.proxyId.equals(row.proxyId),
+            ))
+            .write(ProxyDialersCompanion(target: Value(renamed)));
+      }
+    }
+  }
+
+  Future<Set<int>> profileIdsUsingProvider(String provider) async {
+    final rows = await select(proxyDialers).get();
+    return {
+      for (final row in rows)
+        if (parseProviderDialerTarget(row.target)?.provider == provider)
+          row.profileId,
+    };
+  }
+
+  Future<bool> profileUsesAnyProvider(
+    int profileId,
+    Set<String> providers,
+  ) async {
+    if (providers.isEmpty) {
+      return false;
+    }
+    final rows = await query(profileId).get();
+    return rows.any(
+      (row) =>
+          providers.contains(parseProviderDialerTarget(row.target)?.provider),
+    );
+  }
+
   Future<Map<int, Set<String>>> targetsNaming(Set<String> names) async {
     final query = selectOnly(proxyDialers, distinct: true)
       ..addColumns([proxyDialers.profileId, proxyDialers.target])

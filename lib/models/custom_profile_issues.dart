@@ -133,7 +133,8 @@ class _DialerGraph {
       declared.addAll(group.proxies ?? const <String>[]);
     }
     for (final MapEntry(key: name, value: dialer) in dialers.entries) {
-      if (declared.contains(name)) {
+      if (declared.contains(name) &&
+          parseProviderDialerTarget(dialer) == null) {
         chained[name] = dialer;
         members[name] = [dialer];
       }
@@ -207,7 +208,9 @@ class _DialLoops {
     final graph = _DialerGraph(groups, dialers);
     final dials = [
       for (final MapEntry(key: proxy, value: target) in dialers.entries)
-        if (graph.declared.contains(proxy)) (proxy: proxy, target: target),
+        if (graph.declared.contains(proxy) &&
+            parseProviderDialerTarget(target) == null)
+          (proxy: proxy, target: target),
     ];
     if (dials.isEmpty) {
       return;
@@ -298,10 +301,12 @@ _DialLoops _dialLoopsIn(CustomProfileData data) =>
 
 /// Drops a dialer that leads back to its proxy, since mihomo would follow
 /// that loop on every dial.
-List<Map<String, dynamic>> appProxiesPayload(
+({List<Map<String, dynamic>> proxies, List<Map<String, dynamic>> dialerGroups})
+resolveAppProxiesWithDialers(
   Iterable<CustomProxy> proxies, {
   required Map<int, String> dialers,
   required List<ProxyGroup> groups,
+  Set<String> availableProviders = const {},
 }) {
   final named = {for (final group in groups) ...?group.proxies};
   final chain = {
@@ -309,12 +314,47 @@ List<Map<String, dynamic>> appProxiesPayload(
       if (named.contains(proxy.name)) proxy.name: ?dialers[proxy.id],
   };
   final looping = _DialLoops(groups, chain).looping;
+  final takenNames = <String>{
+    ...named,
+    for (final group in groups) group.name,
+    ...reservedProxyNames,
+  };
+  final syntheticByKey = <String, String>{};
+  final dialerGroups = <Map<String, dynamic>>[];
   final payload = <Map<String, dynamic>>[];
   for (final proxy in proxies) {
     if (!named.contains(proxy.name)) {
       continue;
     }
     final dialer = chain[proxy.name];
+    final providerTarget = parseProviderDialerTarget(dialer);
+    if (providerTarget != null) {
+      if (availableProviders.contains(providerTarget.provider)) {
+        final groupName = syntheticByKey.putIfAbsent(dialer!, () {
+          final allocated = syntheticDialerGroupName(
+            providerTarget.provider,
+            providerTarget.node,
+            takenNames,
+          );
+          takenNames.add(allocated);
+          dialerGroups.add(
+            syntheticDialerGroupDefinition(
+              name: allocated,
+              provider: providerTarget.provider,
+              node: providerTarget.node,
+            ),
+          );
+          return allocated;
+        });
+        payload.add({...proxy.definition, 'dialer-proxy': groupName});
+      } else {
+        payload.add({
+          ...proxy.definition,
+          'dialer-proxy': formatDialerTarget(dialer!),
+        });
+      }
+      continue;
+    }
     if (dialer != null && !looping.contains(proxy.name)) {
       payload.add({...proxy.definition, 'dialer-proxy': dialer});
       continue;
@@ -327,8 +367,18 @@ List<Map<String, dynamic>> appProxiesPayload(
     }
     payload.add({...proxy.definition}..remove('dialer-proxy'));
   }
-  return payload;
+  return (proxies: payload, dialerGroups: dialerGroups);
 }
+
+List<Map<String, dynamic>> appProxiesPayload(
+  Iterable<CustomProxy> proxies, {
+  required Map<int, String> dialers,
+  required List<ProxyGroup> groups,
+}) => resolveAppProxiesWithDialers(
+  proxies,
+  dialers: dialers,
+  groups: groups,
+).proxies;
 
 List<CustomIssue> proxyDialerIssues(
   CustomProxy proxy,
@@ -337,6 +387,12 @@ List<CustomIssue> proxyDialerIssues(
 ) {
   if (target == null) {
     return const [];
+  }
+  final providerTarget = parseProviderDialerTarget(target);
+  if (providerTarget != null) {
+    return data.proxyProviders.contains(providerTarget.provider)
+        ? const []
+        : [CustomIssue.missingDialer(formatDialerTarget(target))];
   }
   if (!data.isRuleTarget(target)) {
     return [CustomIssue.missingDialer(target)];

@@ -91,16 +91,19 @@ class SetupProfileBuilder {
       setupState.profileId?.toString() ?? emptySourceName,
     );
     final injected = await _resolveInjectedProviders(setupState);
+    final resolved = resolveAppProxiesWithDialers(
+      setupState.appProxies,
+      dialers: setupState.proxyDialers,
+      groups: setupState.proxyGroups,
+      availableProviders: injected.proxies.keys.toSet(),
+    );
+    final groups = [
+      for (final group in setupState.proxyGroups) group.definition,
+      ...resolved.dialerGroups,
+    ];
     final text = await encodeYamlTask({
-      'proxies': appProxiesPayload(
-        setupState.appProxies,
-        dialers: setupState.proxyDialers,
-        groups: setupState.proxyGroups,
-      ),
-      if (setupState.proxyGroups.isNotEmpty)
-        'proxy-groups': [
-          for (final group in setupState.proxyGroups) group.definition,
-        ],
+      'proxies': resolved.proxies,
+      if (groups.isNotEmpty) 'proxy-groups': groups,
       'rules': [for (final rule in setupState.rules) rule.rawValue],
       if (injected.proxies.isNotEmpty) 'proxy-providers': injected.proxies,
       if (injected.rules.isNotEmpty) 'rule-providers': injected.rules,
@@ -121,8 +124,18 @@ class SetupProfileBuilder {
   /// app-level provider costs nothing in the profiles that never name it.
   Future<({Map<String, dynamic> proxies, Map<String, dynamic> rules})>
   _resolveInjectedProviders(SetupState setupState) async {
+    final namedProxyNames = {
+      for (final proxyGroup in setupState.proxyGroups) ...?proxyGroup.proxies,
+    };
+    final namedProxyIds = {
+      for (final proxy in setupState.appProxies)
+        if (namedProxyNames.contains(proxy.name)) proxy.id,
+    };
     final usedProxyProviders = <String>{
       for (final proxyGroup in setupState.proxyGroups) ...?proxyGroup.use,
+      for (final MapEntry(:key, :value) in setupState.proxyDialers.entries)
+        if (namedProxyIds.contains(key))
+          ?parseProviderDialerTarget(value)?.provider,
     };
     final usedRuleProviders = <String>{
       for (final rule in setupState.rules) ...rule.ruleSets,

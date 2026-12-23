@@ -161,7 +161,10 @@ class ClashProvidersAction extends _$ClashProvidersAction {
     String name,
   ) async {
     final ids = switch (kind) {
-      ProviderKind.proxy => await database.proxyGroupsDao.profileIdsUsing(name),
+      ProviderKind.proxy => {
+        ...await database.proxyGroupsDao.profileIdsUsing(name),
+        ...await database.proxyDialersDao.profileIdsUsingProvider(name),
+      },
       ProviderKind.rule => await database.rulesDao.profileIdsUsingRuleProvider(
         name,
       ),
@@ -189,8 +192,12 @@ class ClashProvidersAction extends _$ClashProvidersAction {
     return switch (kind) {
       ProviderKind.proxy =>
         (await database.proxyGroupsDao.query(profileId).get()).any(
-          (group) => group.use?.any(labels.contains) ?? false,
-        ),
+              (group) => group.use?.any(labels.contains) ?? false,
+            ) ||
+            await database.proxyDialersDao.profileUsesAnyProvider(
+              profileId,
+              labels,
+            ),
       ProviderKind.rule =>
         (ref
                     .read(profilesProvider)

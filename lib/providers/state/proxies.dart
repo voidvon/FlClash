@@ -15,8 +15,10 @@ GroupsState currentGroupsState(Ref ref) {
 
 Iterable<Group> _shownGroups(Mode mode, List<Group> groups) => switch (mode) {
   Mode.direct => const <Group>[],
-  Mode.global => groups,
-  Mode.rule => groups.where((item) => item.hidden == false),
+  Mode.global => groups.where((item) => !isInternalDialerGroup(item.name)),
+  Mode.rule => groups.where(
+    (item) => item.hidden == false && !isInternalDialerGroup(item.name),
+  ),
 };
 
 Group _withoutSelection(Group group) {
@@ -24,6 +26,10 @@ Group _withoutSelection(Group group) {
   List<Proxy>? stripped;
   for (var i = 0; i < source.length; i++) {
     final proxy = source[i];
+    if (isInternalDialerGroup(proxy.name)) {
+      stripped ??= source.sublist(0, i);
+      continue;
+    }
     if (_hasSelection(proxy)) {
       stripped ??= source.sublist(0, i);
       stripped.add(proxy.copyWith(now: ''));

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -89,10 +90,97 @@ class _LoopNodesViewState extends ConsumerState<LoopNodesView> {
     if (!mounted) {
       return;
     }
-    await BaseNavigator.push<void>(
-      context,
-      CustomProxyDialersView(workspaceId),
+    final dialersSub = ref.listenManual(
+      proxyDialersProvider(workspaceId),
+      (_, _) {},
     );
+    try {
+      await ref.read(proxyDialersProvider(workspaceId).future);
+      if (!mounted) {
+        return;
+      }
+      final before = Map<int, String>.of(
+        ref.read(proxyDialersProvider(workspaceId)).value ?? const {},
+      );
+      await BaseNavigator.push<void>(
+        context,
+        CustomProxyDialersView(workspaceId),
+      );
+      if (!mounted) {
+        return;
+      }
+      final after =
+          ref.read(proxyDialersProvider(workspaceId)).value ?? const {};
+      if (!const MapEquality<int, String>().equals(before, after)) {
+        ref
+            .read(loopWorkspaceActionProvider.notifier)
+            .applyWorkspace(workspaceId);
+      }
+    } finally {
+      dialersSub.close();
+    }
+  }
+
+  Future<void> _selectDialerForNode(CustomProxy proxy) async {
+    final workspaceId = await ref
+        .read(loopWorkspaceActionProvider.notifier)
+        .ensureWorkspace(activate: true);
+    if (!mounted) {
+      return;
+    }
+    final dialersSub = ref.listenManual(
+      proxyDialersProvider(workspaceId),
+      (_, _) {},
+    );
+    final groupsSub = ref.listenManual(
+      proxyGroupsProvider(workspaceId),
+      (_, _) {},
+    );
+    try {
+      await ref.read(proxyDialersProvider(workspaceId).future);
+      if (!mounted) {
+        return;
+      }
+      final before = ref
+          .read(proxyDialersProvider(workspaceId))
+          .value?[proxy.id];
+      final res = await showProxyDialerPicker(
+        context,
+        profileId: workspaceId,
+        proxy: proxy,
+      );
+      if (!mounted || res == null) {
+        return;
+      }
+      final target = res.isEmpty ? null : res;
+      if (target != null && proxy.name.isNotEmpty) {
+        final groups = await ref.read(proxyGroupsProvider(workspaceId).future);
+        if (!mounted) {
+          return;
+        }
+        if (!groups.any(
+          (group) => group.proxies?.contains(proxy.name) ?? false,
+        )) {
+          await ref
+              .read(loopWorkspaceActionProvider.notifier)
+              .syncAddedSources(proxies: [proxy.name]);
+          if (!mounted) {
+            return;
+          }
+        }
+      }
+      ref
+          .read(proxyDialersProvider(workspaceId).notifier)
+          .set(proxy.id, target);
+      if (before != target) {
+        ref
+            .read(loopWorkspaceActionProvider.notifier)
+            .applyWorkspace(workspaceId);
+      }
+    } finally {
+      dialersSub.close();
+      groupsSub.close();
+    }
   }
 
   Future<void> _handleAddSubscription() async {
@@ -400,7 +488,7 @@ class _LoopNodesViewState extends ConsumerState<LoopNodesView> {
                     proxy: proxy,
                     workspaceId: workspaceId,
                     onEdit: () => unawaited(_handleAddOrEditManualNode(proxy)),
-                    onOpenDialers: () => unawaited(_openDialers()),
+                    onOpenDialers: () => unawaited(_selectDialerForNode(proxy)),
                     onDelete: () => unawaited(_handleDeleteManualNode(proxy)),
                   ),
                 ),
@@ -663,7 +751,7 @@ class _ManualNodeItem extends ConsumerWidget {
           );
     final subtitle = dialer == null || dialer.isEmpty
         ? proxy.type
-        : '${proxy.type} · $dialer';
+        : '${proxy.type} · ${formatDialerTarget(dialer)}';
     return ContextMenuRegion(
       menuBuilder: _menuItems,
       child: DecorationListItem(

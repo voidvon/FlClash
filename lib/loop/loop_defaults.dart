@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/loop/loop_rules.dart';
 import 'package:fl_clash/models/clash_config.dart';
 import 'package:fl_clash/models/custom_proxy_names.dart';
+import 'package:fl_clash/models/dialer_target.dart';
 
 export 'package:fl_clash/loop/loop_rules.dart';
 
@@ -432,9 +433,16 @@ reconcileLoopWorkspaceReferences({
     ruleProviderSet: ruleProviderSet,
     pruneMissingRuleProviders: pruneMissingRuleProviders,
   );
+  bool keepsDialer(String value) {
+    final target = parseProviderDialerTarget(value);
+    return target != null
+        ? providerSet.contains(target.provider)
+        : validRuleTargets.contains(value);
+  }
+
   final nextDialers = {
     for (final MapEntry(:key, :value) in dialers.entries)
-      if (validRuleTargets.contains(value)) key: value,
+      if (keepsDialer(value)) key: value,
   };
   final nextSelectedMap = {
     for (final MapEntry(:key, :value) in selectedMap.entries)

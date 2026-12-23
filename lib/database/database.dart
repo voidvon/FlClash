@@ -672,6 +672,23 @@ class Database extends _$Database {
     return profiles.remove((t) => t.id.equals(profileId));
   }
 
+  Future<void> renameProxyProvider(
+    List<int> profileIds, {
+    required String oldName,
+    required String newName,
+  }) async {
+    await proxyGroupsDao.renameUse(
+      profileIds,
+      oldName: oldName,
+      newName: newName,
+    );
+    await proxyDialersDao.renameProviderTarget(
+      profileIds,
+      oldProvider: oldName,
+      newProvider: newName,
+    );
+  }
+
   Future<void> _purgeOrphans() async {
     final profileIds = selectOnly(profiles)..addColumns([profiles.id]);
     final ruleIds = selectOnly(rules)..addColumns([rules.id]);
